@@ -1,0 +1,234 @@
+{% extends 'user_portal/base_portal.html' %}
+
+{% block title %}User Dashboard | Polar Science Portal{% endblock %}
+
+{% block portal_content %}
+<!-- Welcome Banner -->
+<div class="card border-0 shadow-sm rounded-4 p-4 text-white mb-4" style="background: var(--polar-grad-ocean);">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <span class="badge bg-info text-dark mb-2">Authenticated Scholar Workspace</span>
+            <h2 class="fw-bold mb-1">Welcome back, {{ user.display_name }}!</h2>
+            <p class="text-white-50 mb-0">
+                Persona: <strong>{{ user.get_role_display }}</strong> &bull; Affiliation: <strong>{{ user.institution|default:"Independent Polar Researcher" }}</strong>
+            </p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'research:paper_list' %}" class="btn btn-polar-primary btn-sm">
+                <i class="bi bi-search me-1"></i>Search Repository
+            </a>
+            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-person-gear me-1"></i>Edit Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Active Announcements if any -->
+{% if active_announcements %}
+<div class="mb-4">
+    {% for ann in active_announcements %}
+    <div class="alert alert-{{ ann.alert_style }} d-flex align-items-center justify-content-between shadow-sm mb-2" role="alert">
+        <div>
+            <strong><i class="bi bi-megaphone-fill me-2"></i>{{ ann.title }}:</strong> {{ ann.content }}
+        </div>
+        {% if ann.link_url %}
+        <a href="{{ ann.link_url }}" class="btn btn-sm btn-outline-dark ms-3">{{ ann.link_text }} &rarr;</a>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Key Metrics Counters -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 fs-3">
+                    <i class="bi bi-bookmark-fill"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0 text-dark">{{ total_bookmarks }}</h3>
+                    <span class="text-muted small">Saved Publications</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 fs-3">
+                    <i class="bi bi-calendar-check-fill"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0 text-dark">{{ registered_events_count }}</h3>
+                    <span class="text-muted small">Registered Events</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-info bg-opacity-10 text-info rounded-3 p-3 fs-3">
+                    <i class="bi bi-download"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0 text-dark">{{ downloads_count }}</h3>
+                    <span class="text-muted small">Research Downloads</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3 fs-3">
+                    <i class="bi bi-award-fill"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0 text-dark">{{ quizzes_taken_count }}</h3>
+                    <span class="text-muted small">Quizzes Completed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Main Split: Recent Bookmarks vs Upcoming Events -->
+<div class="row g-4 mb-4">
+    <!-- Saved Research -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-bookmark-star-fill text-primary me-2"></i>My Bookmarked Papers</h5>
+                <a href="{% url 'user_portal:saved_research' %}" class="small text-decoration-none">View All &rarr;</a>
+            </div>
+
+            {% if recent_bookmarks %}
+            <div class="d-flex flex-column gap-3">
+                {% for b in recent_bookmarks %}
+                <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="badge-polar mb-1 d-inline-block">{{ b.paper.category.name }}</span>
+                        <h6 class="fw-bold mb-1">
+                            <a href="{% url 'research:paper_detail' b.paper.slug %}" class="text-dark text-decoration-none">
+                                {{ b.paper.title|truncatechars:50 }}
+                            </a>
+                        </h6>
+                        <span class="text-muted small">Saved on {{ b.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <a href="{% url 'research:download_paper' b.paper.slug %}" class="btn btn-sm btn-outline-primary" title="Download PDF">
+                        <i class="bi bi-download"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-bookmark text-secondary fs-2 mb-2"></i>
+                <p class="small mb-2">You haven't bookmarked any research papers yet.</p>
+                <a href="{% url 'research:paper_list' %}" class="btn btn-sm btn-polar-primary">Browse Repository</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Upcoming Registered Events -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-calendar-event-fill text-success me-2"></i>Registered Events & Passes</h5>
+                <a href="{% url 'user_portal:event_registrations' %}" class="small text-decoration-none">View All &rarr;</a>
+            </div>
+
+            {% if upcoming_registrations %}
+            <div class="d-flex flex-column gap-3">
+                {% for reg in upcoming_registrations %}
+                <div class="p-3 bg-light rounded-3 border">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-primary">{{ reg.event.get_event_type_display }}</span>
+                        <span class="badge bg-dark font-monospace">{{ reg.ticket_code }}</span>
+                    </div>
+                    <h6 class="fw-bold mb-1">
+                        <a href="{% url 'events:event_detail' reg.event.slug %}" class="text-dark text-decoration-none">
+                            {{ reg.event.title|truncatechars:45 }}
+                        </a>
+                    </h6>
+                    <div class="d-flex justify-content-between align-items-center mt-2 small text-muted">
+                        <span><i class="bi bi-clock me-1"></i>{{ reg.event.start_date|date:"F d, Y &bull; H:i" }}</span>
+                        <a href="{% url 'events:event_detail' reg.event.slug %}" class="btn btn-sm btn-outline-dark">Event Page</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-calendar-check text-secondary fs-2 mb-2"></i>
+                <p class="small mb-2">No event registrations found.</p>
+                <a href="{% url 'events:event_list' %}" class="btn btn-sm btn-polar-primary">Browse Upcoming Events</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Secondary Split: Download History vs Recommended Papers -->
+<div class="row g-4">
+    <!-- Download History -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="bi bi-clock-history text-info me-2"></i>Recent Document Downloads</h5>
+                <a href="{% url 'user_portal:download_history' %}" class="small text-decoration-none">View All &rarr;</a>
+            </div>
+
+            {% if recent_downloads %}
+            <ul class="list-group list-group-flush">
+                {% for dl in recent_downloads %}
+                <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong class="d-block text-dark">{{ dl.paper.title|truncatechars:40 }}</strong>
+                        <span class="text-muted small">Downloaded {{ dl.downloaded_at|date:"M d, Y &bull; H:i" }}</span>
+                    </div>
+                    <a href="{% url 'research:download_paper' dl.paper.slug %}" class="btn btn-sm btn-outline-secondary" title="Download Again">
+                        <i class="bi bi-download"></i>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted small mb-0">No download activity recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recommended Papers -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-stars text-warning me-2"></i>Recommended Cryospheric Research</h5>
+            <div class="d-flex flex-column gap-3">
+                {% for rec in recommended_papers %}
+                <div class="pb-2 border-bottom d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="fw-bold mb-1">
+                            <a href="{% url 'research:paper_detail' rec.slug %}" class="text-dark text-decoration-none">
+                                {{ rec.title|truncatechars:45 }}
+                            </a>
+                        </h6>
+                        <span class="text-muted small">{{ rec.category.name }} &bull; {{ rec.publication_date|date:"Y" }}</span>
+                    </div>
+                    <a href="{% url 'research:download_paper' rec.slug %}" class="btn btn-sm btn-polar-primary">
+                        <i class="bi bi-download"></i>
+                    </a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

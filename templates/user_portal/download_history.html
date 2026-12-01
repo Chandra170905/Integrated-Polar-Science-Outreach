@@ -1,0 +1,60 @@
+{% extends 'user_portal/base_portal.html' %}
+
+{% block title %}My Download History | User Portal{% endblock %}
+
+{% block portal_content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">Download History & Paper Cache</h3>
+            <p class="text-muted small mb-0">Record of all scientific PDFs and resources downloaded by your account.</p>
+        </div>
+        <a href="{% url 'research:paper_list' %}" class="btn btn-sm btn-polar-primary">
+            <i class="bi bi-journal-text me-1"></i>Explore Repository
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-muted small text-uppercase">
+                <tr>
+                    <th class="ps-4">Publication Title</th>
+                    <th>Category</th>
+                    <th>Authors</th>
+                    <th>Downloaded Timestamp</th>
+                    <th class="text-end pe-4">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for dl in downloads %}
+                <tr>
+                    <td class="ps-4">
+                        <strong class="d-block text-dark">{{ dl.paper.title|truncatechars:55 }}</strong>
+                        <span class="small text-muted">DOI: {{ dl.paper.doi|default:"Not specified" }}</span>
+                    </td>
+                    <td>
+                        <span class="badge-polar">{{ dl.paper.category.name }}</span>
+                    </td>
+                    <td class="small text-muted">{{ dl.paper.authors|truncatechars:35 }}</td>
+                    <td class="small text-muted">{{ dl.downloaded_at|date:"M d, Y &bull; H:i" }}</td>
+                    <td class="text-end pe-4">
+                        <a href="{% url 'research:download_paper' dl.paper.slug %}" class="btn btn-sm btn-polar-primary" title="Download PDF Again">
+                            <i class="bi bi-download me-1"></i>Download Again
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox text-secondary fs-2 mb-2"></i>
+                        <p class="mb-0">No download activity recorded on this account yet.</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

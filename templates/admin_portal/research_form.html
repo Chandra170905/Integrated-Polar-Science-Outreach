@@ -1,0 +1,102 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block title %}{{ title }} | Admin Portal{% endblock %}
+
+{% block admin_content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">{{ title }}</h3>
+            <p class="text-muted small mb-0">Fill in peer-reviewed scientific metadata and attach paper PDF.</p>
+        </div>
+        <a href="{% url 'admin_portal:research_list' %}" class="btn btn-sm btn-outline-secondary">
+            &larr; Back to Publications
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row g-4">
+            <div class="col-12">
+                <label class="form-label fw-semibold text-dark">Research Paper Title <span class="text-danger">*</span></label>
+                <input type="text" name="title" class="form-control" value="{{ paper.title|default:'' }}" placeholder="e.g. Cryospheric Response of the Thwaites Glacier Grounding Zone" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Authors <span class="text-danger">*</span></label>
+                <input type="text" name="authors" class="form-control" value="{{ paper.authors|default:'' }}" placeholder="e.g. Dr. H. Vance, Prof. E. Larsen, et al." required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Scientific Discipline / Category <span class="text-danger">*</span></label>
+                <select name="category" class="form-select" required>
+                    <option value="">Select Domain...</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if paper.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Lead Institution / Consortium</label>
+                <input type="text" name="institution" class="form-control" value="{{ paper.institution|default:'' }}" placeholder="e.g. British Antarctic Survey / NCOR">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Publication Date <span class="text-danger">*</span></label>
+                <input type="date" name="publication_date" class="form-control" value="{{ paper.publication_date|date:'Y-m-d'|default:'2026-01-15' }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Journal / Publisher</label>
+                <input type="text" name="journal_name" class="form-control" value="{{ paper.journal_name|default:'International Polar Science Journal' }}">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Digital Object Identifier (DOI)</label>
+                <input type="text" name="doi" class="form-control font-monospace" value="{{ paper.doi|default:'10.1016/j.polar.2026.04' }}" placeholder="10.1016/j.polar.2026.04">
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold text-dark">Abstract <span class="text-danger">*</span></label>
+                <textarea name="abstract" class="form-control" rows="5" placeholder="Comprehensive scientific abstract..." required>{{ paper.abstract|default:'' }}</textarea>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold text-dark">Keywords (Comma-separated)</label>
+                <input type="text" name="keywords" class="form-control" value="{{ paper.keywords|default:'glaciology, ice shelf, albedo, Antarctica' }}" placeholder="e.g. Thwaites, calving, grounding line">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Dataset URL (Optional Open Data Link)</label>
+                <input type="url" name="dataset_url" class="form-control" value="{{ paper.dataset_url|default:'' }}" placeholder="https://zenodo.org/record/...">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Upload Paper PDF (Optional - fallback generator auto-enabled)</label>
+                <input type="file" name="pdf_file" class="form-control" accept=".pdf">
+                {% if paper.pdf_file %}
+                <div class="form-text small text-success">Current PDF: {{ paper.pdf_file.name }}</div>
+                {% endif %}
+            </div>
+
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="is_featured" value="1" id="featuredCheck" {% if paper.is_featured %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold" for="featuredCheck">Feature this research paper on Homepage & Highlights</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-5 pt-3 border-top d-flex justify-content-between align-items-center">
+            <a href="{% url 'admin_portal:research_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-polar-primary px-4 fw-bold">
+                <i class="bi bi-save me-1"></i>Save Publication Record
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

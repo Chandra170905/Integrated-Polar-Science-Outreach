@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block title %}My Scientific Profile | Polar Science Portal{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background-color: var(--polar-gray-50);">
+    <div class="container py-2">
+        <div class="row g-4">
+            <!-- Sidebar info card -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-center bg-white">
+                    <img src="{{ user.avatar_url }}" alt="{{ user.display_name }}" class="rounded-circle mx-auto mb-3 shadow" style="width: 120px; height: 120px; object-fit: cover;">
+                    <h4 class="fw-bold mb-1">{{ user.display_name }}</h4>
+                    <span class="badge bg-info text-dark mb-2">{{ user.get_role_display }}</span>
+                    {% if user.institution %}
+                    <p class="text-muted small mb-2"><i class="bi bi-building me-1"></i>{{ user.institution }}</p>
+                    {% endif %}
+                    {% if user.country %}
+                    <p class="text-muted small mb-3"><i class="bi bi-geo-alt me-1"></i>{{ user.country }}</p>
+                    {% endif %}
+
+                    {% if user.orcid_id %}
+                    <div class="p-2 bg-light rounded-3 text-start small mb-3">
+                        <strong class="text-success"><i class="bi bi-patch-check-fill me-1"></i>ORCID iD:</strong>
+                        <span class="font-monospace ms-1">{{ user.orcid_id }}</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-grid gap-2 border-top pt-3">
+                        <a href="{% url 'user_portal:dashboard' %}" class="btn btn-sm btn-outline-dark">
+                            <i class="bi bi-speedometer2 me-1"></i>My User Dashboard
+                        </a>
+                        <a href="{% url 'accounts:password_change' %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="bi bi-key me-1"></i>Change Password
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Form -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h4 class="fw-bold text-dark mb-4">Edit Scientific Profile</h4>
+                    <form method="POST" enctype="multipart/form-data" action="{% url 'accounts:profile' %}">
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">First Name</label>
+                                {{ form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Last Name</label>
+                                {{ form.last_name }}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Email Address</label>
+                                {{ form.email }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Primary Role / Persona</label>
+                                {{ form.role }}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Institution / University</label>
+                                {{ form.institution }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Department / Faculty</label>
+                                {{ form.department }}
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Country</label>
+                                {{ form.country }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">ORCID iD</label>
+                                {{ form.orcid_id }}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Personal / Lab Website</label>
+                                {{ form.website }}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Research Interests & Bio</label>
+                                {{ form.bio }}
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Update Avatar Image</label>
+                                {{ form.avatar }}
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-polar-primary px-4">
+                                <i class="bi bi-save me-1"></i>Save Profile Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

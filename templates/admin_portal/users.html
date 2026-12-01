@@ -1,0 +1,159 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block title %}User Management | Admin Portal{% endblock %}
+
+{% block admin_content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">Scholar & User Directory</h3>
+            <p class="text-muted small mb-0">Search, filter, promote, activate, and manage portal accounts.</p>
+        </div>
+
+        <form method="GET" action="{% url 'admin_portal:user_list' %}" class="d-flex gap-2">
+            <input type="text" name="q" class="form-control form-control-sm" placeholder="Search user..." value="{{ query }}">
+            <select name="role" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Roles</option>
+                {% for code, label in role_choices %}
+                <option value="{{ code }}" {% if selected_role == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-polar-primary">Filter</button>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-muted small text-uppercase">
+                <tr>
+                    <th class="ps-4">User</th>
+                    <th>Role / Persona</th>
+                    <th>Institution</th>
+                    <th>Status</th>
+                    <th>Staff Admin</th>
+                    <th>Joined</th>
+                    <th class="text-end pe-4">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in page_obj %}
+                <tr>
+                    <td class="ps-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <img src="{{ u.avatar_url }}" alt="{{ u.username }}" class="rounded-circle" style="width: 38px; height: 38px; object-fit: cover;">
+                            <div>
+                                <strong class="d-block text-dark">{{ u.display_name }}</strong>
+                                <span class="small text-muted">{{ u.email }} &bull; @{{ u.username }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge bg-light text-dark border">{{ u.get_role_display }}</span></td>
+                    <td class="small text-muted">{{ u.institution|default:"-" }}</td>
+                    <td>
+                        {% if u.is_active %}
+                        <span class="badge bg-success">Active</span>
+                        {% else %}
+                        <span class="badge bg-danger">Deactivated</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.is_staff or u.is_superuser %}
+                        <span class="badge bg-warning text-dark"><i class="bi bi-shield-lock-fill me-1"></i>Staff</span>
+                        {% else %}
+                        <span class="text-muted small">Standard</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ u.date_joined|date:"M d, Y" }}</td>
+                    <td class="text-end pe-4">
+                        <div class="dropdown d-inline-block">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                Manage
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'admin_portal:toggle_user_active' u.id %}">
+                                        {% if u.is_active %}<i class="bi bi-slash-circle text-warning me-2"></i>Deactivate Account{% else %}<i class="bi bi-check-circle text-success me-2"></i>Activate Account{% endif %}
+                                    </a>
+                                </li>
+                                <li>
+                                    <button class="dropdown-item" type="button" data-bs-toggle="modal" data-bs-target="#roleModal{{ u.id }}">
+                                        <i class="bi bi-pencil-square text-primary me-2"></i>Change Role / Staff
+                                    </button>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" href="{% url 'admin_portal:delete_user' u.id %}" onclick="return confirm('Permanently delete user @{{ u.username }}? This cannot be undone.');">
+                                        <i class="bi bi-trash3 me-2"></i>Delete User Account
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- Role edit modal for this user -->
+                <div class="modal fade" id="roleModal{{ u.id }}" tabindex="-1" aria-labelledby="roleModalLabel{{ u.id }}" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content rounded-4 border-0 shadow">
+                            <div class="modal-header bg-dark text-white">
+                                <h5 class="modal-title fw-bold" id="roleModalLabel{{ u.id }}">Update Role: {{ u.username }}</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <form method="POST" action="{% url 'admin_portal:change_user_role' u.id %}">
+                                {% csrf_token %}
+                                <div class="modal-body p-4">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-semibold">Scientific Role Persona</label>
+                                        <select name="role" class="form-select">
+                                            {% for code, label in role_choices %}
+                                            <option value="{{ code }}" {% if u.role == code %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" name="is_staff" value="1" id="staffSwitch{{ u.id }}" {% if u.is_staff %}checked{% endif %}>
+                                        <label class="form-check-label small fw-bold" for="staffSwitch{{ u.id }}">Grant Staff / Mission Control Access</label>
+                                    </div>
+                                    <div class="form-text small text-muted">Staff members can access the custom admin portal and upload official publications.</div>
+                                </div>
+                                <div class="modal-footer bg-light">
+                                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center py-4 text-muted">No users matched your query.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <div class="p-3 border-top d-flex justify-content-center">
+        <ul class="pagination pagination-sm mb-0">
+            {% if page_obj.has_previous %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&role={{ selected_role }}">&laquo; Previous</a></li>
+            {% endif %}
+            {% for num in page_obj.paginator.page_range %}
+                {% if page_obj.number == num %}
+                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                {% else %}
+                <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ query }}&role={{ selected_role }}">{{ num }}</a></li>
+                {% endif %}
+            {% endfor %}
+            {% if page_obj.has_next %}
+            <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&role={{ selected_role }}">Next &raquo;</a></li>
+            {% endif %}
+        </ul>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

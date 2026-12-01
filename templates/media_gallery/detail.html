@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.title }} | Polar Media Gallery{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background-color: var(--polar-gray-50);">
+    <div class="container py-2">
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'media_gallery:media_list' %}">Media Gallery</a></li>
+                <li class="breadcrumb-item active">{{ item.title|truncatechars:40 }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white p-4">
+                    <div class="rounded-4 overflow-hidden mb-4 bg-dark text-center">
+                        {% if item.media_type == 'video' and 'youtube.com' in item.display_url or 'youtu.be' in item.display_url %}
+                        <div class="ratio ratio-16x9">
+                            <iframe src="{{ item.display_url }}" title="{{ item.title }}" allowfullscreen></iframe>
+                        </div>
+                        {% else %}
+                        <img src="{{ item.display_url }}" alt="{{ item.title }}" class="img-fluid w-100" style="max-height: 550px; object-fit: contain;">
+                        {% endif %}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-info text-dark">{{ item.get_media_type_display }}</span>
+                        <span class="text-muted small"><i class="bi bi-eye me-1"></i>{{ item.views_count }} views</span>
+                    </div>
+
+                    <h1 class="fw-bold text-dark mb-3">{{ item.title }}</h1>
+                    <p class="lead text-secondary" style="line-height: 1.8;">{{ item.caption }}</p>
+
+                    {% if item.description %}
+                    <h5 class="fw-bold mt-4 mb-2">Scientific Context & Field Notes</h5>
+                    <p class="text-muted" style="line-height: 1.8;">{{ item.description }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <h5 class="fw-bold mb-3 text-dark">Metadata & Asset Details</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2 small text-muted">
+                        <li><strong>Category:</strong> {{ item.category.name }}</li>
+                        <li><strong>Location:</strong> {{ item.location|default:"Antarctic / Arctic Basin" }}</li>
+                        {% if item.expedition_name %}
+                        <li><strong>Expedition:</strong> {{ item.expedition_name }}</li>
+                        {% endif %}
+                        <li><strong>Photographer / Credit:</strong> {{ item.photographer }}</li>
+                        <li><strong>Archive Date:</strong> {{ item.created_at|date:"F d, Y" }}</li>
+                    </ul>
+                    <a href="{{ item.display_url }}" target="_blank" class="btn btn-sm btn-outline-primary mt-2">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>Open Full Source Image
+                    </a>
+                </div>
+
+                {% if related_items %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                    <h5 class="fw-bold mb-3 text-dark">Related Media in Domain</h5>
+                    <div class="row g-2">
+                        {% for rel in related_items %}
+                        <div class="col-6">
+                            <a href="{% url 'media_gallery:media_detail' rel.slug %}">
+                                <img src="{{ rel.display_url }}" alt="{{ rel.title }}" class="img-fluid rounded-3" style="height: 100px; width: 100%; object-fit: cover;">
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

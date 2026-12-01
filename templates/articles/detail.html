@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ article.title }} | Polar Science Portal{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background-color: var(--polar-gray-50);">
+    <div class="container py-2">
+
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'articles:article_list' %}">Articles & News</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ article.title|truncatechars:40 }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Article Body -->
+            <div class="col-lg-8">
+                <article class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-info text-dark">{{ article.get_article_type_display }}</span>
+                        <span class="text-muted small"><i class="bi bi-clock me-1"></i>{{ article.reading_time }} min read</span>
+                    </div>
+
+                    <h1 class="fw-bold text-dark mb-3" style="font-size: 2.3rem; line-height: 1.25;">
+                        {{ article.title }}
+                    </h1>
+
+                    <!-- Author Byline -->
+                    <div class="d-flex align-items-center gap-3 py-3 border-top border-bottom mb-4">
+                        <div class="bg-primary text-white rounded-circle p-2 fs-4" style="width: 48px; height: 48px; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi bi-person-fill"></i>
+                        </div>
+                        <div>
+                            <strong class="d-block text-dark">{{ article.author_name }}</strong>
+                            <span class="text-muted small">{{ article.author_title|default:"Polar Science Research Contributor" }} &bull; {{ article.published_at|date:"F d, Y" }}</span>
+                        </div>
+                        <div class="ms-auto d-flex gap-2">
+                            {% if user.is_authenticated %}
+                            <a href="{% url 'articles:toggle_bookmark' article.slug %}" class="btn btn-sm btn-outline-dark" title="Bookmark Article">
+                                <i class="bi {% if is_bookmarked %}bi-bookmark-check-fill text-primary{% else %}bi-bookmark{% endif %}"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Lead Excerpt -->
+                    <div class="p-3 bg-light rounded-3 border-start border-4 border-info mb-4">
+                        <p class="lead mb-0 text-dark fw-medium" style="font-size: 1.1rem; line-height: 1.7;">
+                            {{ article.excerpt }}
+                        </p>
+                    </div>
+
+                    <!-- Featured Image -->
+                    <div class="mb-4 rounded-4 overflow-hidden shadow-sm">
+                        <img src="{{ article.display_image }}" alt="{{ article.title }}" class="w-100" style="max-height: 440px; object-fit: cover;">
+                        {% if article.image_caption %}
+                        <div class="p-2 bg-light text-muted small text-center">{{ article.image_caption }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Article Main Body -->
+                    <div class="article-content text-secondary" style="font-size: 1.1rem; line-height: 1.85;">
+                        {{ article.content|linebreaks }}
+                    </div>
+
+                    <!-- Social Sharing -->
+                    <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <span class="fw-bold text-dark"><i class="bi bi-share me-1"></i>Share this Scientific Dispatch:</span>
+                        <div class="d-flex gap-2">
+                            <a href="https://twitter.com/intent/tweet?text={{ article.title|urlencode }}&url={{ request.build_absolute_uri|urlencode }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                                <i class="bi bi-twitter-x me-1"></i>X (Twitter)
+                            </a>
+                            <a href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.build_absolute_uri|urlencode }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-linkedin me-1"></i>LinkedIn
+                            </a>
+                            <a href="mailto:?subject={{ article.title|urlencode }}&body=Read this polar article: {{ request.build_absolute_uri|urlencode }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-envelope me-1"></i>Email
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-lg-4">
+                <!-- Related Articles -->
+                {% if related_articles %}
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <h5 class="fw-bold mb-3 text-dark">Related Scientific Dispatches</h5>
+                    <div class="d-flex flex-column gap-3">
+                        {% for rel in related_articles %}
+                        <div class="pb-3 border-bottom">
+                            <span class="badge bg-light text-secondary border mb-1" style="font-size: 0.72rem;">{{ rel.get_article_type_display }}</span>
+                            <h6 class="fw-bold mb-1">
+                                <a href="{% url 'articles:article_detail' rel.slug %}" class="text-dark text-decoration-none">
+                                    {{ rel.title|truncatechars:65 }}
+                                </a>
+                            </h6>
+                            <span class="text-muted small">{{ rel.published_at|date:"M d, Y" }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Newsletter Callout -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 text-white" style="background: var(--polar-navy);">
+                    <h5 class="fw-bold mb-2">Subscribe to Dispatches</h5>
+                    <p class="text-white-50 small mb-3">Get peer-reviewed discoveries and expedition logs directly to your inbox.</p>
+                    <form action="{% url 'newsletter_subscribe' %}" method="POST">
+                        {% csrf_token %}
+                        <input type="email" name="email" class="form-control form-control-sm mb-2" placeholder="Your institutional email" required>
+                        <button type="submit" class="btn btn-sm btn-polar-primary w-100">Subscribe</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

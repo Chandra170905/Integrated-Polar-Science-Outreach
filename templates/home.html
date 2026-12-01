@@ -1,0 +1,536 @@
+{% extends 'base.html' %}
+
+{% block title %}Discover the Science of Our Polar World | Integrated Polar Science Portal{% endblock %}
+
+{% block content %}
+
+<!-- ========================================================
+     1. HERO SECTION
+     ======================================================== -->
+<section class="polar-hero">
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-up">
+                <div class="hero-badge">
+                    <i class="bi bi-compass"></i> International Polar Science Consortium
+                </div>
+                <h1 class="hero-title">
+                    Discover the Science of Our <span class="highlight">Polar World</span>
+                </h1>
+                <p class="hero-subtitle">
+                    A centralized digital gateway bridging international Arctic and Antarctic cryospheric research, climate modeling, scientific publications, multimedia dissemination, and interactive global educational outreach.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mt-4">
+                    <a href="{% url 'research:paper_list' %}" class="btn btn-polar-primary btn-lg">
+                        <i class="bi bi-journal-text me-2"></i>Explore Research
+                    </a>
+                    <a href="{% url 'education:education_list' %}" class="btn btn-polar-outline btn-lg">
+                        <i class="bi bi-mortarboard me-2"></i>Discover Resources
+                    </a>
+                    <a href="{% url 'register' %}" class="btn btn-polar-outline btn-lg">
+                        <i class="bi bi-people me-2"></i>Join Our Community
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-4 d-none d-lg-block" data-aos="fade-left" data-aos-delay="200">
+                <div class="card bg-dark bg-opacity-75 text-white border-0 shadow-lg rounded-4 p-4" style="backdrop-filter: blur(12px); border: 1px solid rgba(189,235,250,0.2) !important;">
+                    <div class="d-flex align-items-center justify-content-between border-bottom border-secondary pb-3 mb-3">
+                        <span class="text-cyan fw-bold" style="color: var(--polar-cyan); font-size: 0.85rem;"><i class="bi bi-broadcast me-2"></i>POLAR TELEMETRY LIVE</span>
+                        <span class="badge bg-success" style="font-size: 0.7rem;">Active</span>
+                    </div>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-white-50 small">Thwaites Glacier Temp:</span>
+                            <span class="fw-bold font-monospace text-info">-24.8 &deg;C</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-white-50 small">Svalbard Sea Ice Extent:</span>
+                            <span class="fw-bold font-monospace text-info">4.23M km&sup2;</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-white-50 small">Amundsen-Scott Elevation:</span>
+                            <span class="fw-bold font-monospace text-info">2,835 m</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-white-50 small">Subglacial Water Flux:</span>
+                            <span class="fw-bold font-monospace text-info">142 m&sup3;/s</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-3 border-top border-secondary text-center">
+                        <a href="{% url 'knowledge_hub' %}" class="text-cyan small text-decoration-none fw-bold" style="color: var(--polar-cyan);">
+                            Explore Knowledge Hub Domains &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================
+     2. ABOUT THE PORTAL SECTION
+     ======================================================== -->
+<section class="py-5 bg-white">
+    <div class="container py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6" data-aos="fade-right">
+                <span class="badge-polar text-uppercase mb-2 d-inline-block">Institutional Mission</span>
+                <h2 class="fw-bold mb-3 text-dark">Accelerating Open Polar Science for Humanity</h2>
+                <p class="text-muted" style="line-height: 1.8;">
+                    The poles dictate Earth's climate stability, atmospheric jet streams, and oceanic thermohaline circulation. This portal serves as an authoritative digital infrastructure uniting researchers from 30+ nations, educational institutions, and the public.
+                </p>
+                <div class="row g-3 mt-2">
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <div class="text-primary fs-3"><i class="bi bi-file-earmark-pdf text-info"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Open Research</h6>
+                                <p class="text-muted small">Peer-reviewed manuscripts, DOI citations, and downloadable datasets.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <div class="text-primary fs-3"><i class="bi bi-camera-reels text-info"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Media Dissemination</h6>
+                                <p class="text-muted small">High-definition expedition footage, ice shelf imagery, and infographics.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <div class="text-primary fs-3"><i class="bi bi-book text-info"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">STEM Education</h6>
+                                <p class="text-muted small">Curricula, student worksheets, and interactive scientific quizzes.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-6">
+                        <div class="d-flex gap-3">
+                            <div class="text-primary fs-3"><i class="bi bi-calendar-event text-info"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-1">Global Events</h6>
+                                <p class="text-muted small">Conferences, webinars, and expedition briefings with instant passes.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{% url 'about' %}" class="btn btn-outline-dark">Read Full Project Charter &rarr;</a>
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="position-relative">
+                    <img src="https://images.unsplash.com/photo-1509316975850-ff9c5deb0cd9?auto=format&fit=crop&w=1000&q=80" alt="Antarctic Ice Formation" class="img-fluid rounded-4 shadow-lg w-100" style="max-height: 440px; object-fit: cover;">
+                    <div class="position-absolute bottom-0 start-0 m-4 p-3 bg-dark bg-opacity-75 text-white rounded-3 shadow" style="backdrop-filter: blur(8px); max-width: 320px;">
+                        <span class="badge bg-info text-dark mb-1">Weddell Sea Expedition</span>
+                        <p class="small mb-0 text-white-50">Monitoring the disintegration and thermodynamic calving of ice sheet grounding lines.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================
+     3. POLAR KNOWLEDGE DOMAINS
+     ======================================================== -->
+<section class="py-5" style="background-color: var(--polar-gray-50);">
+    <div class="container py-3">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="badge-polar-cyan text-uppercase mb-2 d-inline-block">Knowledge Repository</span>
+            <h2 class="fw-bold text-dark">Explore Scientific Research Domains</h2>
+            <p class="text-muted mx-auto" style="max-width: 650px;">
+                Access specialized publications and datasets across major Arctic and Antarctic disciplines.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            {% for cat in categories %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+                <a href="{% url 'research:paper_list' %}?category={{ cat.slug }}" class="category-card">
+                    <div class="category-icon">
+                        <i class="bi {{ cat.icon }}"></i>
+                    </div>
+                    <h5 class="fw-bold mb-2">{{ cat.name }}</h5>
+                    <p class="text-muted small mb-3">{{ cat.description|truncatewords:15 }}</p>
+                    <span class="badge bg-light text-dark border">
+                        <i class="bi bi-journal-text me-1"></i>{{ cat.papers_count }} Publications
+                    </span>
+                </a>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4">
+                <p class="text-muted">Research categories are being initialized.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-4">
+            <a href="{% url 'knowledge_hub' %}" class="btn btn-polar-navy">
+                Browse All 10 Science Categories &rarr;
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================
+     4. FEATURED RESEARCH REPOSITORY
+     ======================================================== -->
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="d-flex justify-content-between align-items-end flex-wrap mb-4" data-aos="fade-up">
+            <div>
+                <span class="badge-polar text-uppercase mb-2 d-inline-block">Open Access Repository</span>
+                <h2 class="fw-bold text-dark">Featured Scientific Publications</h2>
+                <p class="text-muted mb-0">High-impact cryospheric and polar environmental studies.</p>
+            </div>
+            <a href="{% url 'research:paper_list' %}" class="btn btn-outline-primary mt-3 mt-md-0">
+                View All Research ({{ total_papers|default:"Repository" }}) &rarr;
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for paper in featured_papers %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+                <div class="polar-card">
+                    <div class="polar-card-header d-flex justify-content-between align-items-center">
+                        <span class="badge-polar">{{ paper.category.name }}</span>
+                        <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>{{ paper.publication_date|date:"Y" }}</span>
+                    </div>
+                    <div class="polar-card-body">
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'research:paper_detail' paper.slug %}" class="text-dark text-decoration-none hover-primary">
+                                {{ paper.title|truncatechars:75 }}
+                            </a>
+                        </h5>
+                        <p class="text-muted small mb-2">
+                            <strong>Authors:</strong> {{ paper.authors|truncatechars:60 }}
+                        </p>
+                        <p class="text-secondary small mb-3" style="line-height: 1.6;">
+                            {{ paper.abstract|truncatewords:24 }}
+                        </p>
+                        <div class="d-flex flex-wrap gap-1">
+                            {% for kw in paper.keyword_list|slice:":3" %}
+                            <span class="badge bg-light text-secondary border" style="font-size: 0.72rem;">#{{ kw }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="polar-card-footer d-flex justify-content-between align-items-center">
+                        <a href="{% url 'research:paper_detail' paper.slug %}" class="btn btn-sm btn-outline-dark">
+                            View Paper & Citation
+                        </a>
+                        <a href="{% url 'research:download_paper' paper.slug %}" class="btn btn-sm btn-polar-primary" title="Download PDF">
+                            <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <p class="text-muted">Research papers are being catalogued.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================
+     5. POLAR SCIENCE METRICS & ANIMATED COUNTERS
+     ======================================================== -->
+<section class="polar-stats-section">
+    <div class="container position-relative" style="z-index: 2;">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="hero-badge"><i class="bi bi-activity"></i> Global Observations</span>
+            <h2 class="fw-bold text-white">Polar Science by the Numbers</h2>
+            <p class="text-white-50 mx-auto" style="max-width: 600px;">
+                Multi-decadal scientific datasets, autonomous sensor buoys, ice core borings, and global collaborative research networks.
+            </p>
+        </div>
+
+        <div class="row g-4">
+            {% for metric in metrics %}
+            <div class="col-lg-3 col-6" data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00">
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="bi {{ metric.icon }}"></i></div>
+                    <div class="stat-number">
+                        {{ metric.prefix }}<span class="counter-value" data-target="{{ metric.value }}">0</span>{{ metric.suffix }}
+                    </div>
+                    <div class="stat-label">{{ metric.label }}</div>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Default animated metrics -->
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="bi bi-building"></i></div>
+                    <div class="stat-number"><span class="counter-value" data-target="48">0</span></div>
+                    <div class="stat-label">Active Research Stations</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="bi bi-journal-check"></i></div>
+                    <div class="stat-number"><span class="counter-value" data-target="1840">0</span>+</div>
+                    <div class="stat-label">Peer-Reviewed Papers</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="bi bi-database-fill-gear"></i></div>
+                    <div class="stat-number"><span class="counter-value" data-target="32.6">0</span> TB</div>
+                    <div class="stat-label">Satellite Cryo-Data</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-6">
+                <div class="stat-box">
+                    <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+                    <div class="stat-number"><span class="counter-value" data-target="5400">0</span>+</div>
+                    <div class="stat-label">Registered Researchers</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================
+     6. SCIENTIFIC ARTICLES & POLAR NEWS
+     ======================================================== -->
+<section class="py-5" style="background-color: var(--polar-gray-50);">
+    <div class="container py-3">
+        <div class="d-flex justify-content-between align-items-end flex-wrap mb-4" data-aos="fade-up">
+            <div>
+                <span class="badge-polar text-uppercase mb-2 d-inline-block">Dispatches & Analysis</span>
+                <h2 class="fw-bold text-dark">Latest Articles & Climate Reports</h2>
+                <p class="text-muted mb-0">Discoveries from Arctic cruises, deep ice cores, and ecological monitoring.</p>
+            </div>
+            <a href="{% url 'articles:article_list' %}" class="btn btn-outline-dark mt-3 mt-md-0">
+                Explore All Articles & News &rarr;
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for article in latest_articles %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+                <div class="polar-card">
+                    <div class="position-relative">
+                        <img src="{{ article.display_image }}" class="card-img-top" alt="{{ article.title }}" style="height: 200px; object-fit: cover;">
+                        <span class="position-absolute top-0 start-0 m-3 badge bg-info text-dark">
+                            {{ article.get_article_type_display }}
+                        </span>
+                    </div>
+                    <div class="polar-card-body">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-muted small">
+                            <span><i class="bi bi-clock me-1"></i>{{ article.reading_time }} min read</span>
+                            <span>&bull;</span>
+                            <span>{{ article.published_at|date:"M d, Y" }}</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'articles:article_detail' article.slug %}" class="text-dark text-decoration-none">
+                                {{ article.title|truncatechars:65 }}
+                            </a>
+                        </h5>
+                        <p class="text-secondary small mb-3">
+                            {{ article.excerpt|truncatewords:20 }}
+                        </p>
+                    </div>
+                    <div class="polar-card-footer d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">By {{ article.author_name|truncatechars:22 }}</span>
+                        <a href="{% url 'articles:article_detail' article.slug %}" class="text-primary small fw-bold text-decoration-none">
+                            Read Article &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================
+     7. FEATURED MULTIMEDIA GALLERY
+     ======================================================== -->
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="d-flex justify-content-between align-items-end flex-wrap mb-4" data-aos="fade-up">
+            <div>
+                <span class="badge-polar-cyan text-uppercase mb-2 d-inline-block">Visual Dispatches</span>
+                <h2 class="fw-bold text-dark">Expedition & Media Gallery</h2>
+                <p class="text-muted mb-0">Antarctic ice shelves, aurora borealis, scientific icebreakers, and wildlife.</p>
+            </div>
+            <a href="{% url 'media_gallery:media_list' %}" class="btn btn-outline-info mt-3 mt-md-0">
+                Open Full Media Gallery &rarr;
+            </a>
+        </div>
+
+        <div class="row g-3">
+            {% for item in featured_media %}
+            <div class="col-lg-4 col-md-6" data-aos="zoom-in" data-aos-delay="{{ forloop.counter }}00">
+                <div class="position-relative rounded-4 overflow-hidden shadow-sm" style="height: 240px; group">
+                    <img src="{{ item.display_url }}" alt="{{ item.title }}" class="w-100 h-100 object-fit-cover" style="transition: transform 0.4s ease;">
+                    <div class="position-absolute inset-0 w-100 h-100 p-3 d-flex flex-column justify-content-between text-white" style="background: linear-gradient(to top, rgba(7,27,51,0.92) 0%, transparent 60%);">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="badge bg-dark bg-opacity-75"><i class="bi {% if item.media_type == 'video' %}bi-play-circle-fill{% else %}bi-image{% endif %} me-1"></i>{{ item.get_media_type_display }}</span>
+                            <span class="small text-white-50">{{ item.location }}</span>
+                        </div>
+                        <div>
+                            <h6 class="fw-bold mb-1 text-white">{{ item.title|truncatechars:45 }}</h6>
+                            <p class="small text-white-50 mb-0">{{ item.caption|truncatewords:10 }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================
+     8. EDUCATIONAL OUTREACH & INTERACTIVE QUIZZES
+     ======================================================== -->
+<section class="py-5" style="background-color: var(--polar-gray-50);">
+    <div class="container py-3">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <span class="badge-polar text-uppercase mb-2 d-inline-block">STEM & Outreach</span>
+                <h2 class="fw-bold text-dark">Inspiring the Next Generation of Polar Scientists</h2>
+                <p class="text-muted" style="line-height: 1.8;">
+                    Empowering students, educators, and university faculties with rigorous open-access curricula, interactive quizzes, field worksheets, and classroom activity guides.
+                </p>
+
+                <div class="d-flex flex-column gap-3 mb-4">
+                    {% for edu in featured_education %}
+                    <div class="p-3 bg-white rounded-3 border d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-light p-2 rounded text-primary"><i class="bi bi-file-earmark-arrow-down fs-4"></i></div>
+                            <div>
+                                <h6 class="fw-bold mb-0 text-dark">{{ edu.title|truncatechars:45 }}</h6>
+                                <span class="text-muted small">{{ edu.get_resource_type_display }} &bull; {{ edu.file_size_display }}</span>
+                            </div>
+                        </div>
+                        <a href="{% url 'education:download_resource' edu.slug %}" class="btn btn-sm btn-outline-primary">Download</a>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <a href="{% url 'education:education_list' %}" class="btn btn-polar-primary">
+                    Browse All Learning Resources &rarr;
+                </a>
+            </div>
+
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="card border-0 shadow-lg rounded-4 p-4 text-white" style="background: var(--polar-grad-ocean);">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="badge bg-warning text-dark"><i class="bi bi-trophy-fill me-1"></i>Interactive Challenge</span>
+                        <span class="text-cyan small fw-bold" style="color: var(--polar-cyan);">Instant Certification</span>
+                    </div>
+                    <h3 class="fw-bold mb-3">Test Your Polar Science IQ</h3>
+                    <p class="text-white-50" style="font-size: 0.95rem;">
+                        Participate in our interactive polar science quizzes covering glaciology, polar ecosystems, ice core paleoclimatology, and Arctic weather phenomena.
+                    </p>
+
+                    {% for quiz in active_quizzes %}
+                    <div class="p-3 bg-dark bg-opacity-50 rounded-3 border border-secondary mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="fw-bold mb-1 text-white">{{ quiz.title }}</h6>
+                                <span class="badge bg-info text-dark">{{ quiz.get_difficulty_display }}</span>
+                                <span class="text-white-50 small ms-2">{{ quiz.questions_count }} Questions</span>
+                            </div>
+                            <a href="{% url 'education:quiz_detail' quiz.slug %}" class="btn btn-sm btn-polar-primary">
+                                Take Quiz &rarr;
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================
+     9. UPCOMING EVENTS & CONFERENCES
+     ======================================================== -->
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="d-flex justify-content-between align-items-end flex-wrap mb-4" data-aos="fade-up">
+            <div>
+                <span class="badge-polar text-uppercase mb-2 d-inline-block">Global Gatherings</span>
+                <h2 class="fw-bold text-dark">Upcoming Events & Scientific Webinars</h2>
+                <p class="text-muted mb-0">Join international symposia, research briefings, and data workshops.</p>
+            </div>
+            <a href="{% url 'events:event_list' %}" class="btn btn-outline-primary mt-3 mt-md-0">
+                View All Events &rarr;
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for evt in upcoming_events %}
+            <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter }}00">
+                <div class="polar-card">
+                    <img src="{{ evt.display_banner }}" class="card-img-top" alt="{{ evt.title }}" style="height: 180px; object-fit: cover;">
+                    <div class="polar-card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="badge bg-primary">{{ evt.get_event_type_display }}</span>
+                            <span class="text-muted small"><i class="bi bi-clock me-1"></i>{{ evt.start_date|date:"M d, Y" }}</span>
+                        </div>
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'events:event_detail' evt.slug %}" class="text-dark text-decoration-none">
+                                {{ evt.title|truncatechars:65 }}
+                            </a>
+                        </h5>
+                        <p class="text-secondary small mb-3">
+                            {{ evt.description|truncatewords:18 }}
+                        </p>
+                        <div class="text-muted small">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ evt.location }}
+                        </div>
+                    </div>
+                    <div class="polar-card-footer d-flex justify-content-between align-items-center">
+                        <span class="small text-muted">{{ evt.registered_count }} Registered</span>
+                        <a href="{% url 'events:event_detail' evt.slug %}" class="btn btn-sm btn-polar-primary">
+                            Register Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-4">
+                <p class="text-muted">No upcoming events scheduled at this moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- ========================================================
+     10. COMMUNITY NEWSLETTER SUBSCRIPTION CALLOUT
+     ======================================================== -->
+<section class="py-5" style="background: var(--polar-navy); color: #ffffff;">
+    <div class="container py-4">
+        <div class="row justify-content-center text-center">
+            <div class="col-lg-8" data-aos="fade-up">
+                <span class="hero-badge"><i class="bi bi-envelope-open"></i> Stay Informed</span>
+                <h2 class="fw-bold text-white mb-3">Join the Global Polar Science Network</h2>
+                <p class="text-white-50 mb-4" style="line-height: 1.7;">
+                    Subscribe to our international newsletter for real-time cryospheric bulletins, upcoming expedition dispatches, research grant announcements, and new dataset releases.
+                </p>
+                <form action="{% url 'newsletter_subscribe' %}" method="POST" class="row g-2 justify-content-center">
+                    {% csrf_token %}
+                    <div class="col-sm-7">
+                        <input type="email" name="email" class="form-control form-control-lg border-0 shadow-sm" placeholder="Enter your academic or professional email..." required>
+                    </div>
+                    <div class="col-sm-3">
+                        <button type="submit" class="btn btn-polar-primary btn-lg w-100">Subscribe</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

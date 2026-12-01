@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}Scientific Articles & Polar News Dispatches | Polar Science Portal{% endblock %}
+
+{% block content %}
+<!-- Banner -->
+<section class="py-5" style="background: var(--polar-grad-ocean); color: #ffffff;">
+    <div class="container py-3">
+        <span class="hero-badge"><i class="bi bi-newspaper"></i> Dispatches & Updates</span>
+        <h1 class="fw-bold mb-2">Scientific Articles & Polar Dispatches</h1>
+        <p class="text-white-50 mb-4" style="max-width: 700px;">
+            In-depth analysis of cryospheric changes, Arctic amplification, subglacial expeditions, and international climate policy.
+        </p>
+
+        <!-- Search and Filter -->
+        <form method="GET" action="{% url 'articles:article_list' %}" class="row g-2 bg-dark bg-opacity-50 p-3 rounded-4 border border-secondary">
+            <div class="col-lg-6">
+                <input type="text" name="q" class="form-control" placeholder="Search by title, author, or keyword..." value="{{ query }}">
+            </div>
+            <div class="col-lg-3">
+                <select name="type" class="form-select">
+                    <option value="">All Article Types</option>
+                    <option value="scientific" {% if selected_type == 'scientific' %}selected{% endif %}>Scientific Article</option>
+                    <option value="news" {% if selected_type == 'news' %}selected{% endif %}>Polar Science News</option>
+                    <option value="expedition" {% if selected_type == 'expedition' %}selected{% endif %}>Expedition Dispatch</option>
+                    <option value="climate" {% if selected_type == 'climate' %}selected{% endif %}>Climate Alert & Analysis</option>
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <button type="submit" class="btn btn-polar-primary w-100 fw-bold">Filter Dispatches</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Content -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <!-- Filter reset -->
+        {% if selected_type or query %}
+        <div class="mb-4">
+            <a href="{% url 'articles:article_list' %}" class="text-danger text-decoration-none small">
+                <i class="bi bi-x-circle me-1"></i>Reset Article Filters
+            </a>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            {% for article in page_obj %}
+            <div class="col-lg-4 col-md-6">
+                <div class="polar-card">
+                    <div class="position-relative">
+                        <img src="{{ article.display_image }}" class="card-img-top" alt="{{ article.title }}" style="height: 220px; object-fit: cover;">
+                        <span class="position-absolute top-0 start-0 m-3 badge bg-info text-dark">
+                            {{ article.get_article_type_display }}
+                        </span>
+                    </div>
+
+                    <div class="polar-card-body">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-muted small">
+                            <span><i class="bi bi-clock me-1"></i>{{ article.reading_time }} min read</span>
+                            <span>&bull;</span>
+                            <span>{{ article.published_at|date:"M d, Y" }}</span>
+                        </div>
+
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'articles:article_detail' article.slug %}" class="text-dark text-decoration-none">
+                                {{ article.title }}
+                            </a>
+                        </h5>
+
+                        <p class="text-secondary small mb-3" style="line-height: 1.6;">
+                            {{ article.excerpt|truncatewords:22 }}
+                        </p>
+                    </div>
+
+                    <div class="polar-card-footer d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">By {{ article.author_name|truncatechars:24 }}</span>
+                        <a href="{% url 'articles:article_detail' article.slug %}" class="btn btn-sm btn-outline-primary">
+                            Read Article &rarr;
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-journal-x text-muted" style="font-size: 3.5rem;"></i>
+                <h4 class="fw-bold mt-3">No articles found</h4>
+                <p class="text-muted">No published articles matched your selected criteria.</p>
+                <a href="{% url 'articles:article_list' %}" class="btn btn-polar-primary mt-2">View All Articles</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-5 d-flex justify-content-center">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&type={{ selected_type }}">&laquo; Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ query }}&type={{ selected_type }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&type={{ selected_type }}">Next &raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

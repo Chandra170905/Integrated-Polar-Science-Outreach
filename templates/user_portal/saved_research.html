@@ -1,0 +1,108 @@
+{% extends 'user_portal/base_portal.html' %}
+
+{% block title %}My Saved Research & Bookmarks | User Portal{% endblock %}
+
+{% block portal_content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">My Saved Research & Bookmarks</h3>
+            <p class="text-muted small mb-0">Manage your catalog of saved scientific publications and climate dispatches.</p>
+        </div>
+        <a href="{% url 'research:paper_list' %}" class="btn btn-sm btn-polar-primary">
+            <i class="bi bi-search me-1"></i>Discover More Research
+        </a>
+    </div>
+</div>
+
+<!-- Tabs: Saved Papers vs Saved Articles -->
+<ul class="nav nav-tabs mb-4 border-bottom" id="bookmarkTabs" role="tablist">
+    <li class="nav-item">
+        <button class="nav-link active fw-bold" id="papers-tab" data-bs-toggle="tab" data-bs-target="#tab-papers" type="button">
+            <i class="bi bi-journal-text me-1"></i>Research Papers ({{ paper_bookmarks|length }})
+        </button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link fw-bold" id="articles-tab" data-bs-toggle="tab" data-bs-target="#tab-articles" type="button">
+            <i class="bi bi-file-text me-1"></i>Articles & News ({{ article_bookmarks|length }})
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="bookmarkTabContent">
+    <!-- Saved Papers -->
+    <div class="tab-pane fade show active" id="tab-papers" role="tabpanel">
+        <div class="row g-4">
+            {% for b in paper_bookmarks %}
+            <div class="col-lg-6">
+                <div class="polar-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge-polar">{{ b.paper.category.name }}</span>
+                        <span class="text-muted small">Bookmarked {{ b.created_at|date:"M d, Y" }}</span>
+                    </div>
+
+                    <h5 class="fw-bold mb-2">
+                        <a href="{% url 'research:paper_detail' b.paper.slug %}" class="text-dark text-decoration-none">
+                            {{ b.paper.title }}
+                        </a>
+                    </h5>
+
+                    <p class="text-muted small mb-2"><strong>Authors:</strong> {{ b.paper.authors }}</p>
+                    <p class="text-secondary small mb-3">{{ b.paper.abstract|truncatewords:24 }}</p>
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <a href="{% url 'user_portal:remove_paper_bookmark' b.paper.id %}" class="btn btn-sm btn-outline-danger" title="Remove Bookmark">
+                            <i class="bi bi-trash3 me-1"></i>Remove
+                        </a>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'research:paper_detail' b.paper.slug %}" class="btn btn-sm btn-outline-dark">View</a>
+                            <a href="{% url 'research:download_paper' b.paper.slug %}" class="btn btn-sm btn-polar-primary"><i class="bi bi-download me-1"></i>PDF</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-bookmark text-muted fs-1 mb-2"></i>
+                <h5 class="fw-bold text-dark">No bookmarked papers yet</h5>
+                <p class="text-muted small">Browse the repository and click the bookmark icon on any paper to save it here.</p>
+                <a href="{% url 'research:paper_list' %}" class="btn btn-polar-primary btn-sm mt-2">Explore Research</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Saved Articles -->
+    <div class="tab-pane fade" id="tab-articles" role="tabpanel">
+        <div class="row g-4">
+            {% for ab in article_bookmarks %}
+            <div class="col-lg-6">
+                <div class="polar-card p-4">
+                    <span class="badge bg-info text-dark mb-2 align-self-start">{{ ab.article.get_article_type_display }}</span>
+                    <h5 class="fw-bold mb-2">
+                        <a href="{% url 'articles:article_detail' ab.article.slug %}" class="text-dark text-decoration-none">
+                            {{ ab.article.title }}
+                        </a>
+                    </h5>
+                    <p class="text-muted small mb-2">By {{ ab.article.author_name }} &bull; {{ ab.article.published_at|date:"M d, Y" }}</p>
+                    <p class="text-secondary small mb-3">{{ ab.article.excerpt|truncatewords:24 }}</p>
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <a href="{% url 'user_portal:remove_article_bookmark' ab.article.id %}" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash3 me-1"></i>Remove
+                        </a>
+                        <a href="{% url 'articles:article_detail' ab.article.slug %}" class="btn btn-sm btn-outline-primary">Read Article &rarr;</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-journal-bookmark text-muted fs-1 mb-2"></i>
+                <h5 class="fw-bold text-dark">No bookmarked articles yet</h5>
+                <a href="{% url 'articles:article_list' %}" class="btn btn-polar-primary btn-sm mt-2">Browse Articles</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

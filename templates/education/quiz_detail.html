@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ quiz.title }} | Interactive Polar Science Quiz{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background-color: var(--polar-gray-50);">
+    <div class="container py-2">
+
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'education:education_list' %}">Education & Outreach</a></li>
+                <li class="breadcrumb-item active">{{ quiz.title }}</li>
+            </ol>
+        </nav>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-9">
+
+                <!-- Header Card -->
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-primary">{{ quiz.get_difficulty_display }}</span>
+                        <span class="text-muted small"><i class="bi bi-question-circle me-1"></i>{{ questions|length }} Questions</span>
+                    </div>
+
+                    <h1 class="fw-bold text-dark mb-2">{{ quiz.title }}</h1>
+                    <p class="text-secondary" style="line-height: 1.7;">{{ quiz.description }}</p>
+                </div>
+
+                <!-- Result Card if submitted -->
+                {% if result_data %}
+                <div class="card border-0 shadow-lg rounded-4 p-4 p-md-5 mb-5 text-center text-white {% if result_data.passed %}bg-success{% else %}bg-dark{% endif %}">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle p-3 mb-3 mx-auto" style="width: 70px; height: 70px; background: rgba(255,255,255,0.2);">
+                        <i class="bi {% if result_data.passed %}bi-trophy-fill text-warning{% else %}bi-award-fill text-info{% endif %} fs-2"></i>
+                    </div>
+
+                    <h2 class="fw-bold mb-2">
+                        {% if result_data.passed %}
+                        Congratulations! You Passed!
+                        {% else %}
+                        Quiz Completed &bull; Keep Learning!
+                        {% endif %}
+                    </h2>
+
+                    <p class="lead mb-3">
+                        You scored <strong>{{ result_data.score }}</strong> out of <strong>{{ result_data.total }}</strong> ({{ result_data.percentage }}%).
+                    </p>
+
+                    {% if result_data.passed %}
+                    <span class="badge bg-warning text-dark px-3 py-2 fs-6 mx-auto mb-3">
+                        <i class="bi bi-patch-check-fill me-1"></i>Certified: {{ quiz.badge_title }}
+                    </span>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-center gap-3 mt-3">
+                        <a href="{% url 'education:quiz_detail' quiz.slug %}" class="btn btn-outline-light btn-sm">Retake Challenge</a>
+                        <a href="{% url 'education:education_list' %}" class="btn btn-light btn-sm">More Learning Resources</a>
+                    </div>
+                </div>
+
+                <!-- Detailed Scientific Review & Explanations -->
+                <h4 class="fw-bold mb-3 text-dark">Scientific Answer Explanations</h4>
+                <div class="d-flex flex-column gap-4 mb-5">
+                    {% for item in result_data.breakdown %}
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 {% if item.is_correct %}border-success{% else %}border-danger{% endif %}">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="fw-bold text-dark">Question {{ forloop.counter }}</span>
+                            {% if item.is_correct %}
+                            <span class="badge bg-success"><i class="bi bi-check-lg me-1"></i>Correct (+1)</span>
+                            {% else %}
+                            <span class="badge bg-danger"><i class="bi bi-x-lg me-1"></i>Incorrect</span>
+                            {% endif %}
+                        </div>
+
+                        <h5 class="fw-semibold text-dark mb-3">{{ item.question.question_text }}</h5>
+
+                        <div class="p-3 bg-light rounded-3 mb-3 small">
+                            <div class="mb-1">
+                                <strong>Your Answer:</strong>
+                                {% if item.user_option %}
+                                <span class="{% if item.is_correct %}text-success fw-bold{% else %}text-danger{% endif %}">{{ item.user_option.option_text }}</span>
+                                {% else %}
+                                <span class="text-muted fst-italic">Not Answered</span>
+                                {% endif %}
+                            </div>
+                            {% if not item.is_correct and item.correct_option %}
+                            <div>
+                                <strong>Correct Answer:</strong>
+                                <span class="text-success fw-bold">{{ item.correct_option.option_text }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="p-3 rounded-3 border-0 bg-info bg-opacity-10 text-dark small" style="line-height: 1.7;">
+                            <strong class="text-info d-block mb-1"><i class="bi bi-lightbulb-fill me-1"></i>Scientific Fact & Explanation:</strong>
+                            {{ item.explanation }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% else %}
+
+                <!-- Quiz Questions Form -->
+                <form method="POST" action="{% url 'education:quiz_detail' quiz.slug %}">
+                    {% csrf_token %}
+
+                    <div class="d-flex flex-column gap-4 mb-4">
+                        {% for question in questions %}
+                        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+                            <div class="d-flex align-items-center gap-2 mb-2 text-muted small">
+                                <span class="badge bg-light text-secondary border">Question {{ forloop.counter }} of {{ questions|length }}</span>
+                            </div>
+
+                            <h5 class="fw-bold text-dark mb-4">{{ question.question_text }}</h5>
+
+                            <div class="d-flex flex-column gap-2">
+                                {% for opt in question.options.all %}
+                                <label class="p-3 rounded-3 border d-flex align-items-center gap-3 cursor-pointer bg-light hover-shadow" style="cursor: pointer;">
+                                    <input type="radio" name="question_{{ question.id }}" value="{{ opt.id }}" class="form-check-input mt-0" required>
+                                    <span class="text-dark">{{ opt.option_text }}</span>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="text-center py-3">
+                        <button type="submit" class="btn btn-polar-primary btn-lg px-5 fw-bold shadow">
+                            <i class="bi bi-check2-circle me-2"></i>Submit Answers for Scientific Grading
+                        </button>
+                    </div>
+                </form>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

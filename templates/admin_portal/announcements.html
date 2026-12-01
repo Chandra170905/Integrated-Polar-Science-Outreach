@@ -1,0 +1,133 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block title %}Announcements & Portal Settings | Admin Portal{% endblock %}
+
+{% block admin_content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+    <h3 class="fw-bold text-dark mb-1">Announcements & Portal Configuration</h3>
+    <p class="text-muted small mb-0">Publish sitewide scientific alerts and manage public portal contact parameters.</p>
+</div>
+
+<div class="row g-4">
+    <!-- Left: Sitewide Announcements -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-megaphone-fill text-primary me-2"></i>Publish Sitewide Alert</h5>
+            <form method="POST" action="{% url 'admin_portal:announcements' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="create_announcement">
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Announcement Title <span class="text-danger">*</span></label>
+                    <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g. COP31 Antarctic Ice Consensus Published" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Alert Style / Color</label>
+                    <select name="alert_style" class="form-select form-select-sm">
+                        <option value="info">Information (Cyan / Blue)</option>
+                        <option value="warning">Advisory (Amber)</option>
+                        <option value="success">Scientific Milestone (Green)</option>
+                        <option value="primary">Urgent Expedition Alert (Deep Blue)</option>
+                        <option value="danger">Climate Critical Alert (Red)</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Content / Message <span class="text-danger">*</span></label>
+                    <textarea name="content" class="form-control form-control-sm" rows="3" placeholder="Brief announcement text displayed across top banner..." required></textarea>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-8">
+                        <label class="form-label small fw-semibold">Link URL (Optional)</label>
+                        <input type="text" name="link_url" class="form-control form-control-sm" placeholder="/research/... or https://...">
+                    </div>
+                    <div class="col-sm-4">
+                        <label class="form-label small fw-semibold">Button Label</label>
+                        <input type="text" name="link_text" class="form-control form-control-sm" value="Read Dispatch">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-sm btn-polar-primary w-100">
+                    <i class="bi bi-broadcast me-1"></i>Publish Announcement
+                </button>
+            </form>
+        </div>
+
+        <!-- Active Announcements List -->
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h5 class="fw-bold text-dark mb-3">Published Announcements</h5>
+            <div class="d-flex flex-column gap-3">
+                {% for ann in announcements %}
+                <div class="p-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="d-flex align-items-center gap-2 mb-1">
+                            <span class="badge bg-{{ ann.alert_style }}">{{ ann.get_alert_style_display }}</span>
+                            {% if ann.is_active %}<span class="badge bg-success">Active</span>{% else %}<span class="badge bg-secondary">Inactive</span>{% endif %}
+                        </div>
+                        <h6 class="fw-bold mb-0 text-dark">{{ ann.title }}</h6>
+                        <span class="text-muted small">{{ ann.content|truncatewords:15 }}</span>
+                    </div>
+                    <div class="btn-group btn-group-sm ms-2">
+                        <a href="{% url 'admin_portal:toggle_announcement' ann.id %}" class="btn btn-outline-secondary" title="Toggle Active">
+                            <i class="bi bi-power"></i>
+                        </a>
+                        <a href="{% url 'admin_portal:delete_announcement' ann.id %}" class="btn btn-outline-danger" onclick="return confirm('Remove announcement?');">
+                            <i class="bi bi-trash3"></i>
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted small mb-0">No announcements published.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Portal System Configuration -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <h5 class="fw-bold text-dark mb-3"><i class="bi bi-sliders text-info me-2"></i>Consortium Portal Settings</h5>
+            <form method="POST" action="{% url 'admin_portal:announcements' %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update_settings">
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Official Platform Title</label>
+                    <input type="text" name="site_name" class="form-control form-control-sm" value="{{ config.site_name }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Secretariat Inquiries Email</label>
+                    <input type="email" name="contact_email" class="form-control form-control-sm" value="{{ config.contact_email }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Secretariat Phone Number</label>
+                    <input type="text" name="contact_phone" class="form-control form-control-sm" value="{{ config.contact_phone }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Consortium Headquarters Address</label>
+                    <textarea name="address" class="form-control form-control-sm" rows="2">{{ config.address }}</textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Hero Main Headline</label>
+                    <input type="text" name="hero_headline" class="form-control form-control-sm" value="{{ config.hero_headline }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Hero Subtitle</label>
+                    <textarea name="hero_subheadline" class="form-control form-control-sm" rows="3">{{ config.hero_subheadline }}</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-sm btn-polar-primary w-100">
+                    <i class="bi bi-check2-circle me-1"></i>Save Portal Settings
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

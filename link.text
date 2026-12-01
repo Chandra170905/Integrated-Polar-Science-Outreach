@@ -1,0 +1,4 @@
+Public Portal: http://127.0.0.1:8000/
+User Portal Dashboard: http://127.0.0.1:8000/portal/dashboard/
+Admin Mission Control: http://127.0.0.1:8000/admin-portal/
+Technical Django Admin: http://127.0.0.1:8000/django-admin/

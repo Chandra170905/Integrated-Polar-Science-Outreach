@@ -1,0 +1,81 @@
+{% extends 'user_portal/base_portal.html' %}
+
+{% block title %}My Event Registrations | User Portal{% endblock %}
+
+{% block portal_content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">My Event Passes & Registrations</h3>
+            <p class="text-muted small mb-0">Active tickets and passes for upcoming polar conferences, webinars, and field briefings.</p>
+        </div>
+        <a href="{% url 'events:event_list' %}" class="btn btn-sm btn-polar-primary">
+            <i class="bi bi-calendar-plus me-1"></i>Discover More Events
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    {% for reg in registrations %}
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-start border-4 {% if reg.status == 'confirmed' %}border-success{% else %}border-secondary{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-primary">{{ reg.event.get_event_type_display }}</span>
+                <span class="badge {% if reg.status == 'confirmed' %}bg-success{% else %}bg-secondary{% endif %}">
+                    {{ reg.get_status_display }}
+                </span>
+            </div>
+
+            <h5 class="fw-bold mb-2">
+                <a href="{% url 'events:event_detail' reg.event.slug %}" class="text-dark text-decoration-none">
+                    {{ reg.event.title }}
+                </a>
+            </h5>
+
+            <div class="p-3 bg-light rounded-3 mb-3 small">
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Pass/Ticket Code:</span>
+                    <strong class="font-monospace text-dark">{{ reg.ticket_code }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-1">
+                    <span class="text-muted">Date & Time:</span>
+                    <span>{{ reg.event.start_date|date:"F d, Y &bull; H:i" }} {{ reg.event.time_zone }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Attendance Mode:</span>
+                    <span>{{ reg.attendance_mode }}</span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                {% if reg.status == 'confirmed' %}
+                <a href="{% url 'user_portal:cancel_registration' reg.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to cancel your pass for this event?');">
+                    Cancel Pass
+                </a>
+                {% else %}
+                <span class="text-muted small fst-italic">Cancelled</span>
+                {% endif %}
+
+                <div class="d-flex gap-2">
+                    {% if reg.event.is_virtual and reg.event.virtual_meeting_url and reg.status == 'confirmed' %}
+                    <a href="{{ reg.event.virtual_meeting_url }}" target="_blank" class="btn btn-sm btn-polar-primary">
+                        <i class="bi bi-broadcast me-1"></i>Join Broadcast
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'events:event_detail' reg.event.slug %}" class="btn btn-sm btn-outline-dark">
+                        Event Page
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <i class="bi bi-calendar-check text-muted fs-1 mb-2"></i>
+        <h5 class="fw-bold text-dark">No event registrations found</h5>
+        <p class="text-muted small">You haven't registered for any polar science conferences or webinars yet.</p>
+        <a href="{% url 'events:event_list' %}" class="btn btn-polar-primary btn-sm mt-2">Browse Upcoming Events</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

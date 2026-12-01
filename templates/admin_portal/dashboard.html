@@ -1,0 +1,387 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block title %}Mission Control Dashboard | Polar Science Admin Portal{% endblock %}
+
+{% block admin_content %}
+<!-- Header Bar -->
+<div class="card border-0 shadow-sm rounded-4 p-4 text-white mb-4" style="background: linear-gradient(135deg, #071B33 0%, #051426 100%); border-left: 5px solid var(--polar-cyan) !important;">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <span class="badge bg-danger text-uppercase px-2 py-1 mb-2">Administrative Mission Control</span>
+            <h2 class="fw-bold mb-1">Polar Science System Overview</h2>
+            <p class="text-white-50 mb-0">Live portal telemetry, content dissemination records, user personas, and event registrations.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin_portal:research_create' %}" class="btn btn-sm btn-polar-primary">
+                <i class="bi bi-upload me-1"></i>Upload Research
+            </a>
+            <a href="{% url 'admin_portal:article_create' %}" class="btn btn-sm btn-outline-info">
+                <i class="bi bi-plus-circle me-1"></i>New Article
+            </a>
+            <a href="{% url 'admin_portal:event_create' %}" class="btn btn-sm btn-outline-light">
+                <i class="bi bi-calendar-plus me-1"></i>Create Event
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- 8 KPI Counter Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Total Scholars</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_users }}</h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 fs-3">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_portal:user_list' %}" class="small text-decoration-none mt-2 d-inline-block">Manage Users &rarr;</a>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Research Papers</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_papers }}</h3>
+                </div>
+                <div class="bg-info bg-opacity-10 text-info rounded-3 p-3 fs-3">
+                    <i class="bi bi-journal-medical"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_portal:research_list' %}" class="small text-decoration-none mt-2 d-inline-block">Manage Papers &rarr;</a>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Scientific Articles</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_articles }}</h3>
+                </div>
+                <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 fs-3">
+                    <i class="bi bi-file-earmark-richtext-fill"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_portal:articles_list' %}" class="small text-decoration-none mt-2 d-inline-block">Manage Articles &rarr;</a>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Media Gallery</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_media }}</h3>
+                </div>
+                <div class="bg-warning bg-opacity-10 text-warning rounded-3 p-3 fs-3">
+                    <i class="bi bi-camera-reels-fill"></i>
+                </div>
+            </div>
+            <a href="{% url 'media_gallery:media_list' %}" class="small text-decoration-none mt-2 d-inline-block">View Gallery &rarr;</a>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Outreach Curricula</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_education }}</h3>
+                </div>
+                <div class="bg-danger bg-opacity-10 text-danger rounded-3 p-3 fs-3">
+                    <i class="bi bi-mortarboard-fill"></i>
+                </div>
+            </div>
+            <a href="{% url 'education:education_list' %}" class="small text-decoration-none mt-2 d-inline-block">Education Hub &rarr;</a>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Conferences & Events</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_events }}</h3>
+                </div>
+                <div class="bg-primary bg-opacity-10 text-primary rounded-3 p-3 fs-3">
+                    <i class="bi bi-calendar-event-fill"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_portal:events_list' %}" class="small text-decoration-none mt-2 d-inline-block">Manage Events &rarr;</a>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Event Attendees</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_registrations }}</h3>
+                </div>
+                <div class="bg-success bg-opacity-10 text-success rounded-3 p-3 fs-3">
+                    <i class="bi bi-ticket-perforated-fill"></i>
+                </div>
+            </div>
+            <span class="small text-success mt-2 d-inline-block">Confirmed passes</span>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-sm-6">
+        <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted small text-uppercase fw-semibold">Contact Messages</span>
+                    <h3 class="fw-bold text-dark mt-1 mb-0">{{ total_messages }}</h3>
+                </div>
+                <div class="bg-secondary bg-opacity-10 text-secondary rounded-3 p-3 fs-3">
+                    <i class="bi bi-envelope-fill"></i>
+                </div>
+            </div>
+            <a href="{% url 'admin_portal:contact_messages' %}" class="small text-decoration-none mt-2 d-inline-block">
+                {% if unread_messages > 0 %}<strong class="text-danger">{{ unread_messages }} Unread</strong>{% else %}View Messages{% endif %} &rarr;
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Chart.js Visualizations Row -->
+<div class="row g-4 mb-4">
+    <!-- Chart 1: User Roles -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <h5 class="fw-bold text-dark mb-1">User Persona Distribution</h5>
+            <p class="text-muted small mb-3">Scholars, educators, students, and enthusiasts.</p>
+            <div style="position: relative; height: 260px;">
+                <canvas id="userRolesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Research Papers by Category -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <h5 class="fw-bold text-dark mb-1">Research Publications by Discipline</h5>
+            <p class="text-muted small mb-3">Catalogued volumes across cryosphere domains.</p>
+            <div style="position: relative; height: 260px;">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 3: Top Attended Events -->
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white h-100">
+            <h5 class="fw-bold text-dark mb-1">Event Registrations</h5>
+            <p class="text-muted small mb-3">Delegate attendance per symposium / webinar.</p>
+            <div style="position: relative; height: 260px;">
+                <canvas id="eventChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables: Recent Users, Recent Papers, Recent Messages -->
+<div class="row g-4">
+    <!-- Recent Users Table -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-dark mb-0">Recent User Registrations</h5>
+                <a href="{% url 'admin_portal:user_list' %}" class="small text-decoration-none">Manage All Users &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light text-muted">
+                        <tr>
+                            <th>User</th>
+                            <th>Persona</th>
+                            <th>Institution</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in recent_users %}
+                        <tr>
+                            <td>
+                                <strong>{{ u.display_name }}</strong><br>
+                                <span class="text-muted">{{ u.email }}</span>
+                            </td>
+                            <td><span class="badge bg-light text-secondary border">{{ u.get_role_display }}</span></td>
+                            <td class="text-muted">{{ u.institution|default:"-"|truncatechars:20 }}</td>
+                            <td class="text-muted">{{ u.date_joined|date:"M d" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-3 text-muted">No users registered yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Research Uploads -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-dark mb-0">Recent Research Uploads</h5>
+                <a href="{% url 'admin_portal:research_list' %}" class="small text-decoration-none">All Publications &rarr;</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light text-muted">
+                        <tr>
+                            <th>Paper Title</th>
+                            <th>Category</th>
+                            <th>Downloads</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in recent_papers %}
+                        <tr>
+                            <td>
+                                <strong class="d-block">{{ p.title|truncatechars:45 }}</strong>
+                                <span class="text-muted">{{ p.authors|truncatechars:30 }}</span>
+                            </td>
+                            <td><span class="badge-polar">{{ p.category.name }}</span></td>
+                            <td><i class="bi bi-download me-1"></i>{{ p.downloads_count }}</td>
+                            <td>
+                                <a href="{% url 'admin_portal:research_edit' p.id %}" class="btn btn-sm btn-outline-dark">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-3 text-muted">No papers uploaded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Audit Trail -->
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mt-4">
+    <h5 class="fw-bold text-dark mb-3"><i class="bi bi-clock-history me-2 text-info"></i>Mission Control Audit Trail</h5>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0 small">
+            <thead class="table-light text-muted">
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Staff Administrator</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                    <td class="text-muted">{{ log.timestamp|date:"M d, H:i" }}</td>
+                    <td><strong>{{ log.admin_user.username }}</strong></td>
+                    <td><span class="badge bg-secondary">{{ log.action }}</span></td>
+                    <td>{{ log.target_model }} (ID: {{ log.target_id }})</td>
+                    <td class="text-muted">{{ log.details }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center py-2 text-muted">No recent administrative actions recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 1. User Roles Chart
+    const roleLabels = {{ role_labels_json|safe }};
+    const roleData = {{ role_data_json|safe }};
+    if (roleLabels.length > 0) {
+        new Chart(document.getElementById('userRolesChart'), {
+            type: 'doughnut',
+            data: {
+                labels: roleLabels,
+                datasets: [{
+                    data: roleData,
+                    backgroundColor: ['#0B5D87', '#24C6DC', '#071B33', '#64748B']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+    }
+
+    // 2. Categories Chart
+    const catLabels = {{ cat_labels_json|safe }};
+    const catData = {{ cat_data_json|safe }};
+    if (catLabels.length > 0) {
+        new Chart(document.getElementById('categoryChart'), {
+            type: 'bar',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    label: 'Publications',
+                    data: catData,
+                    backgroundColor: '#0B5D87',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+    }
+
+    // 3. Events Attendance Chart
+    const eventLabels = {{ event_labels_json|safe }};
+    const eventData = {{ event_data_json|safe }};
+    if (eventLabels.length > 0) {
+        new Chart(document.getElementById('eventChart'), {
+            type: 'bar',
+            data: {
+                labels: eventLabels,
+                datasets: [{
+                    label: 'Registrations',
+                    data: eventData,
+                    backgroundColor: '#24C6DC',
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Us | Polar Science Consortium & Dissemination Portal{% endblock %}
+
+{% block content %}
+<!-- Banner -->
+<section class="py-5" style="background: var(--polar-grad-ocean); color: #ffffff;">
+    <div class="container py-3 text-center">
+        <span class="hero-badge"><i class="bi bi-envelope"></i> Secretariat Communications</span>
+        <h1 class="fw-bold mb-2">Connect with Polar Science Consortium</h1>
+        <p class="text-white-50 mx-auto" style="max-width: 650px;">
+            Inquiries regarding research collaborations, data dissemination, educational outreach, and media licensing.
+        </p>
+    </div>
+</section>
+
+<section class="py-5 bg-white">
+    <div class="container py-3">
+        <div class="row g-5">
+            <!-- Contact Form -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-light">
+                    <h3 class="fw-bold text-dark mb-2">Send Official Inquiry</h3>
+                    <p class="text-muted small mb-4">All inquiries are catalogued and routed to the corresponding scientific division.</p>
+
+                    <form method="POST" action="{% url 'contact:contact' %}">
+                        {% csrf_token %}
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Your Name <span class="text-danger">*</span></label>
+                                <input type="text" name="name" class="form-control" placeholder="Dr. / Full Name" value="{% if user.is_authenticated %}{{ user.display_name }}{% endif %}" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
+                                <input type="email" name="email" class="form-control" placeholder="name@institution.org" value="{% if user.is_authenticated %}{{ user.email }}{% endif %}" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Affiliation / Organization</label>
+                                <input type="text" name="organization" class="form-control" placeholder="University, Institute, or Press" value="{% if user.is_authenticated %}{{ user.institution }}{% endif %}">
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Inquiry Department / Routing <span class="text-danger">*</span></label>
+                                <select name="department" class="form-select">
+                                    <option value="general" selected>General Inquiries</option>
+                                    <option value="collaboration">Scientific Research Collaboration</option>
+                                    <option value="media">Media & Press Dissemination</option>
+                                    <option value="education">Educational Outreach & Schools</option>
+                                    <option value="tech">Data Access & Technical Support</option>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Subject <span class="text-danger">*</span></label>
+                                <input type="text" name="subject" class="form-control" placeholder="Brief subject line" required>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label small fw-semibold">Message <span class="text-danger">*</span></label>
+                                <textarea name="message" class="form-control" rows="5" placeholder="Detail your research inquiry, proposed collaboration, or feedback..." required></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-polar-primary px-4 py-2 fw-bold">
+                                <i class="bi bi-send-fill me-2"></i>Submit Official Message
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Contact Information & Coordinates -->
+            <div class="col-lg-5">
+                <div class="d-flex flex-column gap-4">
+                    <div class="card border-0 shadow-sm rounded-4 p-4 bg-white border-top border-4 border-info">
+                        <h5 class="fw-bold text-dark mb-3">Consortium Secretariat</h5>
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div class="text-primary fs-4"><i class="bi bi-geo-alt-fill text-danger"></i></div>
+                            <div>
+                                <strong class="text-dark">Headquarters & Coordination Center:</strong>
+                                <p class="text-muted small mb-0">{{ site_config.address|default:"International Cryosphere & Polar Science Consortium, McMurdo / Cambridge / Geneva" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start gap-3 mb-3">
+                            <div class="text-primary fs-4"><i class="bi bi-envelope-at-fill text-info"></i></div>
+                            <div>
+                                <strong class="text-dark">Inquiries & Communications:</strong>
+                                <p class="text-muted small mb-0">{{ site_config.contact_email|default:"outreach@polarscience.org" }}</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="text-primary fs-4"><i class="bi bi-telephone-fill text-success"></i></div>
+                            <div>
+                                <strong class="text-dark">Scientific Dispatch Desk:</strong>
+                                <p class="text-muted small mb-0">{{ site_config.contact_phone|default:"+1 (800) 412-POLAR" }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm rounded-4 p-4 text-white" style="background: var(--polar-navy);">
+                        <h5 class="fw-bold text-white mb-2">Research Station Coordinates</h5>
+                        <ul class="list-unstyled d-flex flex-column gap-2 small text-white-50 mb-0">
+                            <li><strong class="text-white">Amundsen-Scott South Pole Station:</strong> 90.0000&deg; S, 0.0000&deg; E</li>
+                            <li><strong class="text-white">Svalbard Research Station (Ny-&Aring;lesund):</strong> 78.9235&deg; N, 11.9099&deg; E</li>
+                            <li><strong class="text-white">Concordia Antarctic Station (Dome C):</strong> 75.1000&deg; S, 123.3333&deg; E</li>
+                            <li><strong class="text-white">McMurdo Sound Base:</strong> 77.8419&deg; S, 166.6863&deg; E</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

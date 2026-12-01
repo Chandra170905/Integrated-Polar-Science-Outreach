@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Polar Science Outreach & Educational Resources | STEM Program{% endblock %}
+
+{% block content %}
+<!-- Banner -->
+<section class="py-5" style="background: var(--polar-grad-ocean); color: #ffffff;">
+    <div class="container py-3">
+        <span class="hero-badge"><i class="bi bi-mortarboard"></i> STEM Outreach</span>
+        <h1 class="fw-bold mb-2">Polar Education & Science Outreach</h1>
+        <p class="text-white-50 mb-4" style="max-width: 700px;">
+            Open curriculum guides, interactive polar science challenges, student worksheets, and classroom activities aligned with international Earth science standards.
+        </p>
+
+        <!-- Filters -->
+        <form method="GET" action="{% url 'education:education_list' %}" class="row g-2 bg-dark bg-opacity-50 p-3 rounded-4 border border-secondary">
+            <div class="col-lg-5">
+                <input type="text" name="q" class="form-control" placeholder="Search by topic, learning outcome, or title..." value="{{ query }}">
+            </div>
+            <div class="col-lg-3">
+                <select name="type" class="form-select">
+                    <option value="">All Resource Formats</option>
+                    <option value="guide" {% if selected_type == 'guide' %}selected{% endif %}>Field & Study Guides</option>
+                    <option value="curriculum" {% if selected_type == 'curriculum' %}selected{% endif %}>Educator Teaching Modules</option>
+                    <option value="worksheet" {% if selected_type == 'worksheet' %}selected{% endif %}>Student Activity Worksheets</option>
+                    <option value="infographic" {% if selected_type == 'infographic' %}selected{% endif %}>Visual Reference Charts</option>
+                    <option value="dataset" {% if selected_type == 'dataset' %}selected{% endif %}>Educational Mini-Datasets</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <select name="audience" class="form-select">
+                    <option value="">All Audiences</option>
+                    <option value="all" {% if selected_audience == 'all' %}selected{% endif %}>General Public</option>
+                    <option value="k12" {% if selected_audience == 'k12' %}selected{% endif %}>Primary & K-12</option>
+                    <option value="college" {% if selected_audience == 'college' %}selected{% endif %}>University Students</option>
+                    <option value="educator" {% if selected_audience == 'educator' %}selected{% endif %}>STEM Instructors</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <button type="submit" class="btn btn-polar-primary w-100 fw-bold">Filter</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Interactive Quizzes Callout Banner -->
+<section class="py-4" style="background-color: #071B33; border-bottom: 1px solid rgba(36,198,220,0.2);">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="bg-warning text-dark rounded-circle p-2 fs-3" style="width: 50px; height: 50px; display: flex; align-items: center; justify-content: center;">
+                    <i class="bi bi-patch-question-fill"></i>
+                </div>
+                <div>
+                    <h5 class="fw-bold text-white mb-0">Interactive Polar Science Challenges & Quizzes</h5>
+                    <p class="text-white-50 small mb-0">Test your knowledge on Antarctic ice sheet dynamics and Arctic sea ice ecosystems.</p>
+                </div>
+            </div>
+            <div class="d-flex gap-2">
+                {% for q in quizzes %}
+                <a href="{% url 'education:quiz_detail' q.slug %}" class="btn btn-sm btn-polar-primary">
+                    <i class="bi bi-play-circle-fill me-1"></i>Take "{{ q.title|truncatechars:25 }}"
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Resources Grid -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row g-4">
+            {% for res in page_obj %}
+            <div class="col-lg-6">
+                <div class="polar-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge-polar">{{ res.get_resource_type_display }}</span>
+                        <span class="badge bg-light text-secondary border">{{ res.get_target_audience_display }}</span>
+                    </div>
+
+                    <h5 class="fw-bold mb-2">
+                        <span class="text-dark">{{ res.title }}</span>
+                    </h5>
+
+                    <p class="text-info small mb-2">
+                        <i class="bi bi-bullseye me-1"></i><strong>Subject Focus:</strong> {{ res.subject_area }}
+                    </p>
+
+                    <p class="text-secondary small mb-3" style="line-height: 1.6;">
+                        {{ res.description }}
+                    </p>
+
+                    {% if res.learning_outcomes %}
+                    <div class="p-2 bg-light rounded-3 mb-3 small text-muted">
+                        <strong><i class="bi bi-check-circle-fill text-success me-1"></i>Learning Outcomes:</strong>
+                        {{ res.learning_outcomes|truncatewords:20 }}
+                    </div>
+                    {% endif %}
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <span class="text-muted small"><i class="bi bi-download me-1"></i>{{ res.downloads_count }} Downloads</span>
+                        <a href="{% url 'education:download_resource' res.slug %}" class="btn btn-sm btn-polar-primary">
+                            <i class="bi bi-file-earmark-pdf-fill me-1"></i>Download PDF ({{ res.file_size_display }})
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-journal-x text-muted" style="font-size: 3.5rem;"></i>
+                <h4 class="fw-bold mt-3">No educational materials matched your criteria</h4>
+                <a href="{% url 'education:education_list' %}" class="btn btn-polar-primary mt-2">View All Materials</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-5 d-flex justify-content-center">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&type={{ selected_type }}&audience={{ selected_audience }}">&laquo; Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ query }}&type={{ selected_type }}&audience={{ selected_audience }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&type={{ selected_type }}&audience={{ selected_audience }}">Next &raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

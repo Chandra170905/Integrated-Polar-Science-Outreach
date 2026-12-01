@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Polar Science Knowledge Hub | Research Domains & Disciplines{% endblock %}
+
+{% block content %}
+<!-- Banner -->
+<section class="py-5" style="background: var(--polar-grad-ocean); color: #ffffff;">
+    <div class="container py-4 text-center">
+        <span class="hero-badge"><i class="bi bi-diagram-3"></i> Core Disciplines</span>
+        <h1 class="fw-bold mb-3">Polar Science Knowledge Hub</h1>
+        <p class="text-white-50 mx-auto" style="max-width: 700px; font-size: 1.15rem;">
+            Explore specialized knowledge across 10 vital polar research disciplines, from subglacial dynamics to high-altitude atmospheric observations.
+        </p>
+    </div>
+</section>
+
+<section class="py-5 bg-white">
+    <div class="container py-2">
+
+        <!-- If a category is selected, show focused category view -->
+        {% if selected_category %}
+        <div class="p-4 mb-5 rounded-4 bg-light border border-info border-opacity-25 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="bg-primary text-white rounded-circle p-3 fs-3">
+                        <i class="bi {{ selected_category.icon }}"></i>
+                    </div>
+                    <div>
+                        <span class="badge bg-info text-dark mb-1">Selected Domain</span>
+                        <h2 class="fw-bold mb-0 text-dark">{{ selected_category.name }}</h2>
+                    </div>
+                </div>
+                <a href="{% url 'knowledge_hub' %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-x-circle me-1"></i>View All Domains
+                </a>
+            </div>
+            <p class="text-muted" style="line-height: 1.8;">{{ selected_category.description }}</p>
+            <div class="d-flex gap-2">
+                <a href="{% url 'research:paper_list' %}?category={{ selected_category.slug }}" class="btn btn-polar-primary btn-sm">
+                    View All {{ selected_category.name }} Papers &rarr;
+                </a>
+            </div>
+        </div>
+
+        <!-- Category Papers -->
+        <h4 class="fw-bold mb-3">Recent Papers in {{ selected_category.name }}</h4>
+        <div class="row g-4 mb-5">
+            {% for paper in category_papers %}
+            <div class="col-lg-4 col-md-6">
+                <div class="polar-card">
+                    <div class="polar-card-body">
+                        <span class="badge-polar mb-2 d-inline-block">{{ paper.publication_date|date:"Y" }}</span>
+                        <h5 class="fw-bold">
+                            <a href="{% url 'research:paper_detail' paper.slug %}" class="text-dark text-decoration-none">
+                                {{ paper.title|truncatechars:65 }}
+                            </a>
+                        </h5>
+                        <p class="text-secondary small mb-2"><strong>Authors:</strong> {{ paper.authors|truncatechars:50 }}</p>
+                        <p class="text-muted small">{{ paper.abstract|truncatewords:20 }}</p>
+                    </div>
+                    <div class="polar-card-footer d-flex justify-content-between">
+                        <a href="{% url 'research:paper_detail' paper.slug %}" class="btn btn-sm btn-outline-dark">Read Paper</a>
+                        <a href="{% url 'research:download_paper' paper.slug %}" class="btn btn-sm btn-polar-primary"><i class="bi bi-download me-1"></i>PDF</a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12"><p class="text-muted">No papers currently uploaded under this specific category.</p></div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Grid of All 10 Science Categories -->
+        <h3 class="fw-bold mb-4 text-center">10 Polar Research Domains</h3>
+        <div class="row g-4">
+            {% for cat in categories %}
+            <div class="col-lg-4 col-md-6">
+                <div class="card h-100 border rounded-4 shadow-sm p-4 transition-card">
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <div class="bg-light text-primary rounded-circle p-3 fs-3" style="width: 58px; height: 58px; display: flex; align-items: center; justify-content: center;">
+                            <i class="bi {{ cat.icon }} text-info"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0 text-dark">{{ cat.name }}</h5>
+                            <span class="text-muted small">{{ cat.papers_count }} Catalogued Papers</span>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-4" style="line-height: 1.7;">
+                        {{ cat.description }}
+                    </p>
+                    <div class="mt-auto d-flex justify-content-between align-items-center pt-3 border-top">
+                        <a href="{% url 'knowledge_hub' %}?category={{ cat.slug }}" class="text-decoration-none small fw-bold text-info">
+                            Explore Discipline &rarr;
+                        </a>
+                        <a href="{% url 'research:paper_list' %}?category={{ cat.slug }}" class="btn btn-sm btn-outline-dark">
+                            View Papers
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

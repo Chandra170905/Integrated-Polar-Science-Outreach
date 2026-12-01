@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}Research Repository | Peer-Reviewed Polar Science Publications{% endblock %}
+
+{% block content %}
+<!-- Banner -->
+<section class="py-5" style="background: var(--polar-grad-ocean); color: #ffffff;">
+    <div class="container py-3">
+        <span class="hero-badge"><i class="bi bi-journal-medical"></i> Scientific Repository</span>
+        <h1 class="fw-bold mb-2">Polar Research Knowledge Repository</h1>
+        <p class="text-white-50 mb-4" style="max-width: 750px;">
+            Search and download peer-reviewed Arctic and Antarctic research papers, glaciological reports, and open cryospheric dataset citations.
+        </p>
+
+        <!-- Search & Filter Form -->
+        <form method="GET" action="{% url 'research:paper_list' %}" class="row g-2 bg-dark bg-opacity-50 p-3 rounded-4 border border-secondary">
+            <div class="col-lg-5 col-md-12">
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="q" class="form-control border-0" placeholder="Search by title, authors, DOI, or keywords..." value="{{ query }}">
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-4">
+                <select name="category" class="form-select border-0">
+                    <option value="">All Research Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <select name="year" class="form-select border-0">
+                    <option value="">All Years</option>
+                    {% for yr in years_list %}
+                    <option value="{{ yr }}" {% if selected_year == yr|stringformat:"s" %}selected{% endif %}>{{ yr }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <button type="submit" class="btn btn-polar-primary w-100 fw-bold">Filter Repository</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Content Section -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <!-- Results header & sorting -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 pb-3 border-bottom">
+            <div>
+                <span class="fw-bold text-dark fs-5">{{ total_papers_count }}</span>
+                <span class="text-muted">scientific publication{{ total_papers_count|pluralize }} found</span>
+                {% if selected_category or selected_year or query %}
+                <a href="{% url 'research:paper_list' %}" class="btn btn-sm btn-link text-danger ms-2 text-decoration-none">
+                    <i class="bi bi-x-circle me-1"></i>Reset Filters
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Sort By dropdown -->
+            <div class="d-flex align-items-center gap-2">
+                <label class="text-muted small mb-0">Sort By:</label>
+                <div class="btn-group btn-group-sm">
+                    <a href="?q={{ query }}&category={{ selected_category }}&year={{ selected_year }}&sort=newest" class="btn btn-outline-secondary {% if selected_sort == 'newest' %}active{% endif %}">Newest</a>
+                    <a href="?q={{ query }}&category={{ selected_category }}&year={{ selected_year }}&sort=most_viewed" class="btn btn-outline-secondary {% if selected_sort == 'most_viewed' %}active{% endif %}">Most Viewed</a>
+                    <a href="?q={{ query }}&category={{ selected_category }}&year={{ selected_year }}&sort=most_downloaded" class="btn btn-outline-secondary {% if selected_sort == 'most_downloaded' %}active{% endif %}">Most Downloaded</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Papers Listing -->
+        <div class="row g-4">
+            {% for paper in page_obj %}
+            <div class="col-lg-6">
+                <div class="polar-card p-4">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="badge-polar">{{ paper.category.name }}</span>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i>{{ paper.publication_date|date:"F Y" }}</span>
+                            {% if user.is_authenticated %}
+                            <a href="{% url 'research:toggle_bookmark' paper.slug %}" class="text-secondary fs-5 btn-bookmark-toggle" data-url="{% url 'research:toggle_bookmark' paper.slug %}" title="Save Paper">
+                                <i class="bi {% if paper.id in bookmarked_ids %}bi-bookmark-check-fill text-primary{% else %}bi-bookmark{% endif %}"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <h5 class="fw-bold mb-2">
+                        <a href="{% url 'research:paper_detail' paper.slug %}" class="text-dark text-decoration-none">
+                            {{ paper.title }}
+                        </a>
+                    </h5>
+
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-person-lines-fill me-1"></i><strong>Authors:</strong> {{ paper.authors }}
+                    </p>
+                    {% if paper.institution %}
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-building me-1"></i>{{ paper.institution }}
+                    </p>
+                    {% endif %}
+
+                    <p class="text-secondary small mb-3" style="line-height: 1.6;">
+                        {{ paper.abstract|truncatewords:32 }}
+                    </p>
+
+                    <!-- Keywords -->
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        {% for kw in paper.keyword_list %}
+                        <span class="badge bg-light text-secondary border" style="font-size: 0.72rem;">#{{ kw }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Card Actions -->
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <div class="text-muted small">
+                            <span class="me-3"><i class="bi bi-eye me-1"></i>{{ paper.views_count }}</span>
+                            <span><i class="bi bi-download me-1"></i>{{ paper.downloads_count }}</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <a href="{% url 'research:paper_detail' paper.slug %}" class="btn btn-sm btn-outline-dark">
+                                View Details & Citation
+                            </a>
+                            <a href="{% url 'research:download_paper' paper.slug %}" class="btn btn-sm btn-polar-primary" title="Download Full Paper PDF">
+                                <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-journal-x text-muted" style="font-size: 3.5rem;"></i>
+                <h4 class="fw-bold mt-3">No publications matched your query</h4>
+                <p class="text-muted">Try adjusting your keyword search, category, or publication year filter.</p>
+                <a href="{% url 'research:paper_list' %}" class="btn btn-polar-primary mt-2">Clear Filters</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-5 d-flex justify-content-center" aria-label="Page navigation">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&category={{ selected_category }}&year={{ selected_year }}&sort={{ selected_sort }}">&laquo; Previous</a>
+                </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ query }}&category={{ selected_category }}&year={{ selected_year }}&sort={{ selected_sort }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&category={{ selected_category }}&year={{ selected_year }}&sort={{ selected_sort }}">Next &raquo;</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

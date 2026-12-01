@@ -1,0 +1,163 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ event.title }} | Polar Science Events{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background-color: var(--polar-gray-50);">
+    <div class="container py-2">
+
+        <!-- Breadcrumbs -->
+        <nav aria-label="breadcrumb" class="mb-4">
+            <ol class="breadcrumb small">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Conferences & Events</a></li>
+                <li class="breadcrumb-item active">{{ event.title|truncatechars:40 }}</li>
+            </ol>
+        </nav>
+
+        <div class="row g-4">
+            <!-- Left Column: Details, Speakers, Schedule -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                    <div class="rounded-4 overflow-hidden mb-4 shadow-sm">
+                        <img src="{{ event.display_banner }}" alt="{{ event.title }}" class="w-100" style="max-height: 400px; object-fit: cover;">
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="badge bg-primary fs-6">{{ event.get_event_type_display }}</span>
+                        <span class="badge {% if event.status == 'upcoming' %}bg-success{% else %}bg-secondary{% endif %}">
+                            {{ event.get_status_display }}
+                        </span>
+                    </div>
+
+                    <h1 class="fw-bold text-dark mb-3">{{ event.title }}</h1>
+
+                    <!-- Logistics Box -->
+                    <div class="row g-3 p-3 bg-light rounded-3 mb-4 text-dark small">
+                        <div class="col-sm-6">
+                            <strong><i class="bi bi-calendar3 text-primary me-2"></i>Date & Time:</strong><br>
+                            {{ event.start_date|date:"F d, Y &bull; H:i" }} &ndash; {{ event.end_date|date:"H:i" }} ({{ event.time_zone }})
+                        </div>
+                        <div class="col-sm-6">
+                            <strong><i class="bi bi-geo-alt-fill text-danger me-2"></i>Location / Mode:</strong><br>
+                            {{ event.location }} {% if event.is_virtual %}<span class="badge bg-info text-dark ms-1">Virtual Stream</span>{% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <h4 class="fw-bold text-dark mb-3">Session Overview & Objectives</h4>
+                    <p class="text-secondary" style="font-size: 1.05rem; line-height: 1.8;">
+                        {{ event.description }}
+                    </p>
+
+                    <!-- Keynote Speakers -->
+                    {% if event.keynote_speakers %}
+                    <h4 class="fw-bold text-dark mt-4 mb-3">Keynote Speakers & Panelists</h4>
+                    <div class="p-3 bg-light rounded-3 mb-4" style="line-height: 1.8;">
+                        {{ event.keynote_speakers|linebreaks }}
+                    </div>
+                    {% endif %}
+
+                    <!-- Schedule / Agenda -->
+                    {% if event.schedule_details %}
+                    <h4 class="fw-bold text-dark mt-4 mb-3">Agenda & Timeline</h4>
+                    <div class="p-3 bg-light rounded-3 mb-4" style="line-height: 1.8;">
+                        {{ event.schedule_details|linebreaks }}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right Column: Registration Card & Ticket Pass -->
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    {% if is_registered %}
+                    <!-- Already Registered Pass -->
+                    <div class="text-center py-3">
+                        <div class="d-inline-flex align-items-center justify-content-center bg-success text-white rounded-circle p-3 mb-3" style="width: 65px; height: 65px;">
+                            <i class="bi bi-ticket-perforated-fill fs-2"></i>
+                        </div>
+                        <h4 class="fw-bold text-success mb-1">Registration Confirmed</h4>
+                        <p class="text-muted small mb-3">You are registered to attend this polar science convention.</p>
+
+                        <div class="p-3 bg-light border border-success border-opacity-50 rounded-3 mb-3 text-start">
+                            <div class="small mb-1"><strong>Attendee:</strong> {{ registration.full_name }}</div>
+                            <div class="small mb-1"><strong>Email:</strong> {{ registration.email }}</div>
+                            <div class="small mb-1"><strong>Ticket Code:</strong> <span class="badge bg-dark font-monospace">{{ registration.ticket_code }}</span></div>
+                            <div class="small"><strong>Mode:</strong> {{ registration.attendance_mode }}</div>
+                        </div>
+
+                        {% if event.is_virtual and event.virtual_meeting_url %}
+                        <a href="{{ event.virtual_meeting_url }}" target="_blank" class="btn btn-polar-primary w-100 mb-2">
+                            <i class="bi bi-broadcast me-2"></i>Join Virtual Broadcast Stream
+                        </a>
+                        {% endif %}
+
+                        <a href="{% url 'user_portal:event_registrations' %}" class="btn btn-outline-dark btn-sm w-100">
+                            View All My Registrations
+                        </a>
+                    </div>
+
+                    {% elif event.is_full %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-person-x text-danger fs-1 mb-2"></i>
+                        <h5 class="fw-bold text-dark">Capacity Reached</h5>
+                        <p class="text-muted small">This session has filled its maximum attendee capacity ({{ event.max_attendees }} seats).</p>
+                    </div>
+
+                    {% else %}
+                    <!-- Registration Form -->
+                    <h5 class="fw-bold text-dark mb-1">Register for Event</h5>
+                    <p class="text-muted small mb-3">Complimentary attendance under Open Polar Science mandates.</p>
+
+                    <form method="POST" action="{% url 'events:event_register' event.slug %}">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Full Name <span class="text-danger">*</span></label>
+                            <input type="text" name="full_name" class="form-control form-control-sm" value="{% if user.is_authenticated %}{{ user.display_name }}{% endif %}" placeholder="Dr. / Prof. / Full Name" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Email Address <span class="text-danger">*</span></label>
+                            <input type="email" name="email" class="form-control form-control-sm" value="{% if user.is_authenticated %}{{ user.email }}{% endif %}" placeholder="name@institution.org" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Institution / University</label>
+                            <input type="text" name="institution" class="form-control form-control-sm" value="{% if user.is_authenticated %}{{ user.institution }}{% endif %}" placeholder="Organization or Agency">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Attendance Format</label>
+                            <select name="attendance_mode" class="form-select form-select-sm">
+                                <option value="Virtual Online" selected>Virtual Stream & Q&A</option>
+                                <option value="In-Person">In-Person Delegate (If Local)</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Accessibility or Discussion Notes</label>
+                            <textarea name="dietary_or_accessibility_notes" class="form-control form-control-sm" rows="2" placeholder="Optional notes..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-polar-primary w-100 py-2 fw-bold">
+                            <i class="bi bi-check2-circle me-1"></i>Confirm My Registration
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+
+                <!-- Capacity Counter -->
+                <div class="p-3 bg-light rounded-4 border text-center small text-muted">
+                    <i class="bi bi-people-fill text-info me-1"></i>
+                    <strong>{{ event.registered_count }}</strong> participant{{ event.registered_count|pluralize }} registered
+                    {% if event.max_attendees > 0 %}
+                    (Capacity: {{ event.max_attendees }})
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

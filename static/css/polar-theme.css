@@ -1,0 +1,517 @@
+/* ========================================================
+   INTEGRATED POLAR SCIENCE OUTREACH & KNOWLEDGE REPOSITORY
+   Modern Scientific Design System & Color Palette
+   Deep Navy: #071B33 | Ocean Blue: #0B5D87 | Ice Blue: #BDEBFA
+   Cyan Accent: #24C6DC | Pure White: #FFFFFF | Arctic Mist: #F4F7FA
+   ======================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
+
+:root {
+    --polar-navy: #071B33;
+    --polar-navy-light: #0d2a4d;
+    --polar-ocean: #0B5D87;
+    --polar-ocean-light: #127ba9;
+    --polar-ice: #BDEBFA;
+    --polar-ice-subtle: #eef9fd;
+    --polar-cyan: #24C6DC;
+    --polar-cyan-hover: #1ba9bd;
+    --polar-aurora: linear-gradient(135deg, #24C6DC 0%, #514A9D 100%);
+    --polar-grad-ocean: linear-gradient(135deg, #071B33 0%, #0B5D87 100%);
+    --polar-grad-hero: linear-gradient(180deg, rgba(7, 27, 51, 0.85) 0%, rgba(11, 93, 135, 0.78) 100%);
+    --polar-white: #FFFFFF;
+    --polar-gray-50: #F8FAFC;
+    --polar-gray-100: #F1F5F9;
+    --polar-gray-200: #E2E8F0;
+    --polar-gray-600: #475569;
+    --polar-gray-800: #1E293B;
+    --polar-shadow-sm: 0 2px 4px rgba(7, 27, 51, 0.05);
+    --polar-shadow-md: 0 4px 14px rgba(7, 27, 51, 0.08);
+    --polar-shadow-lg: 0 10px 30px rgba(7, 27, 51, 0.12);
+    --polar-shadow-hover: 0 14px 34px rgba(11, 93, 135, 0.18);
+    --polar-radius: 12px;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--polar-gray-800);
+    background-color: var(--polar-gray-50);
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+h1, h2, h3, .scientific-heading {
+    letter-spacing: -0.02em;
+    font-weight: 700;
+}
+
+.brand-font {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800;
+}
+
+/* ========================================================
+   NAVBAR & HEADER
+   ======================================================== */
+.polar-navbar {
+    background-color: var(--polar-navy) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(189, 235, 250, 0.15);
+    transition: all 0.3s ease;
+}
+
+.polar-navbar .navbar-brand {
+    font-weight: 700;
+    color: #ffffff !important;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.polar-navbar .nav-link {
+    color: rgba(255, 255, 255, 0.88) !important;
+    font-weight: 500;
+    font-size: 0.94rem;
+    padding: 0.5rem 0.9rem !important;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.polar-navbar .nav-link:hover,
+.polar-navbar .nav-link.active {
+    color: var(--polar-cyan) !important;
+    background: rgba(36, 198, 220, 0.08);
+}
+
+.navbar-dropdown-menu {
+    background: var(--polar-navy);
+    border: 1px solid rgba(189, 235, 250, 0.15);
+    border-radius: 10px;
+    box-shadow: var(--polar-shadow-lg);
+    padding: 0.5rem;
+}
+
+.navbar-dropdown-menu .dropdown-item {
+    color: rgba(255, 255, 255, 0.85);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    padding: 0.5rem 1rem;
+    transition: all 0.2s ease;
+}
+
+.navbar-dropdown-menu .dropdown-item:hover {
+    background: var(--polar-ocean);
+    color: #ffffff;
+}
+
+/* ========================================================
+   HERO SECTION
+   ======================================================== */
+.polar-hero {
+    position: relative;
+    background-color: var(--polar-navy);
+    background-image: 
+        var(--polar-grad-hero),
+        url('https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=1920&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #ffffff;
+    padding: 130px 0 100px;
+    overflow: hidden;
+}
+
+.polar-hero::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: linear-gradient(to top, var(--polar-gray-50), transparent);
+    pointer-events: none;
+}
+
+.hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(36, 198, 220, 0.15);
+    border: 1px solid rgba(36, 198, 220, 0.4);
+    color: var(--polar-cyan);
+    padding: 6px 18px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 1.25rem;
+}
+
+.hero-title {
+    font-size: 3.4rem;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+    color: #ffffff;
+}
+
+.hero-title .highlight {
+    background: linear-gradient(135deg, #BDEBFA 0%, #24C6DC 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.hero-subtitle {
+    font-size: 1.18rem;
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 680px;
+    margin-bottom: 2rem;
+    line-height: 1.7;
+}
+
+/* ========================================================
+   BUTTONS
+   ======================================================== */
+.btn-polar-primary {
+    background-color: var(--polar-cyan);
+    color: var(--polar-navy);
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 12px rgba(36, 198, 220, 0.3);
+}
+
+.btn-polar-primary:hover {
+    background-color: #1fc0d6;
+    color: var(--polar-navy);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(36, 198, 220, 0.45);
+}
+
+.btn-polar-outline {
+    background: transparent;
+    color: #ffffff;
+    font-weight: 600;
+    border: 1.5px solid rgba(189, 235, 250, 0.6);
+    border-radius: 8px;
+    padding: 10px 24px;
+    transition: all 0.25s ease;
+}
+
+.btn-polar-outline:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--polar-cyan);
+    border-color: var(--polar-cyan);
+    transform: translateY(-2px);
+}
+
+.btn-polar-navy {
+    background-color: var(--polar-navy);
+    color: #ffffff;
+    font-weight: 600;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 20px;
+    transition: all 0.25s ease;
+}
+
+.btn-polar-navy:hover {
+    background-color: var(--polar-ocean);
+    color: #ffffff;
+    transform: translateY(-2px);
+}
+
+/* ========================================================
+   CARDS & CONTAINERS
+   ======================================================== */
+.polar-card {
+    background: #ffffff;
+    border: 1px solid var(--polar-gray-200);
+    border-radius: var(--polar-radius);
+    box-shadow: var(--polar-shadow-sm);
+    transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.polar-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--polar-shadow-hover);
+    border-color: rgba(11, 93, 135, 0.25);
+}
+
+.polar-card-header {
+    background-color: transparent;
+    border-bottom: 1px solid var(--polar-gray-100);
+    padding: 1.25rem;
+}
+
+.polar-card-body {
+    padding: 1.25rem;
+    flex: 1 1 auto;
+}
+
+.polar-card-footer {
+    background-color: var(--polar-gray-50);
+    border-top: 1px solid var(--polar-gray-100);
+    padding: 1rem 1.25rem;
+    border-radius: 0 0 var(--polar-radius) var(--polar-radius);
+}
+
+/* Card badges */
+.badge-polar {
+    background: rgba(11, 93, 135, 0.1);
+    color: var(--polar-ocean);
+    font-weight: 600;
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+.badge-polar-cyan {
+    background: rgba(36, 198, 220, 0.15);
+    color: #0B5D87;
+    font-weight: 600;
+    font-size: 0.78rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+}
+
+/* ========================================================
+   STATISTICS COUNTERS
+   ======================================================== */
+.polar-stats-section {
+    background: var(--polar-navy);
+    color: #ffffff;
+    position: relative;
+    padding: 70px 0;
+}
+
+.stat-box {
+    text-align: center;
+    padding: 25px 15px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(189, 235, 250, 0.1);
+    transition: transform 0.25s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(36, 198, 220, 0.3);
+}
+
+.stat-icon {
+    font-size: 2.2rem;
+    color: var(--polar-cyan);
+    margin-bottom: 12px;
+}
+
+.stat-number {
+    font-size: 2.8rem;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #ffffff 0%, #BDEBFA 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.stat-label {
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* ========================================================
+   CATEGORY PILL & GRID
+   ======================================================== */
+.category-card {
+    background: #ffffff;
+    border: 1px solid var(--polar-gray-200);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    color: var(--polar-navy);
+    display: block;
+}
+
+.category-card:hover {
+    background: var(--polar-navy);
+    color: #ffffff;
+    transform: translateY(-5px);
+    box-shadow: var(--polar-shadow-hover);
+    border-color: var(--polar-cyan);
+}
+
+.category-card .category-icon {
+    font-size: 2.5rem;
+    color: var(--polar-ocean);
+    margin-bottom: 12px;
+    transition: all 0.25s ease;
+}
+
+.category-card:hover .category-icon {
+    color: var(--polar-cyan);
+    transform: scale(1.1);
+}
+
+/* ========================================================
+   USER & ADMIN PORTAL LAYOUT
+   ======================================================== */
+.portal-layout {
+    display: flex;
+    min-height: calc(100vh - 70px);
+}
+
+.portal-sidebar {
+    width: 270px;
+    background: var(--polar-navy);
+    color: #ffffff;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(189, 235, 250, 0.1);
+}
+
+.portal-sidebar-admin {
+    background: #051426;
+    border-right: 1px solid rgba(36, 198, 220, 0.2);
+}
+
+.portal-sidebar-header {
+    padding: 24px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.portal-sidebar-nav {
+    padding: 15px 12px;
+    flex: 1 1 auto;
+}
+
+.portal-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    color: rgba(255, 255, 255, 0.75);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.92rem;
+    border-radius: 8px;
+    margin-bottom: 4px;
+    transition: all 0.2s ease;
+}
+
+.portal-nav-item:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.portal-nav-item.active {
+    color: #ffffff;
+    background: var(--polar-ocean);
+    box-shadow: 0 4px 10px rgba(11, 93, 135, 0.4);
+    font-weight: 600;
+}
+
+.portal-nav-item.admin-active {
+    background: linear-gradient(135deg, var(--polar-ocean) 0%, #1583b6 100%);
+    border-left: 3px solid var(--polar-cyan);
+}
+
+.portal-nav-item i {
+    font-size: 1.15rem;
+    width: 22px;
+    text-align: center;
+}
+
+.portal-main-content {
+    flex: 1 1 auto;
+    padding: 30px;
+    background-color: var(--polar-gray-50);
+    overflow-y: auto;
+}
+
+/* ========================================================
+   ALERT BANNER
+   ======================================================== */
+.polar-announcement-bar {
+    background: linear-gradient(90deg, #071B33 0%, #0B5D87 50%, #071B33 100%);
+    color: #ffffff;
+    padding: 8px 16px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid rgba(36, 198, 220, 0.25);
+}
+
+.polar-announcement-bar a {
+    color: var(--polar-cyan);
+    text-decoration: underline;
+    font-weight: 600;
+}
+
+/* ========================================================
+   FOOTER
+   ======================================================== */
+.polar-footer {
+    background-color: var(--polar-navy);
+    color: #ffffff;
+    padding: 60px 0 25px;
+    border-top: 1px solid rgba(189, 235, 250, 0.15);
+}
+
+.polar-footer h5 {
+    color: var(--polar-ice);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.polar-footer a {
+    color: rgba(255, 255, 255, 0.72);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.polar-footer a:hover {
+    color: var(--polar-cyan);
+}
+
+.footer-bottom {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    margin-top: 40px;
+    padding-top: 20px;
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+/* ========================================================
+   RESPONSIVE OVERRIDES
+   ======================================================== */
+@media (max-width: 991.98px) {
+    .hero-title {
+        font-size: 2.4rem;
+    }
+    .portal-layout {
+        flex-direction: column;
+    }
+    .portal-sidebar {
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .portal-main-content {
+        padding: 20px 15px;
+    }
+}

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block title %}Conferences, Webinars & Symposia | Polar Science Portal{% endblock %}
+
+{% block content %}
+<!-- Banner -->
+<section class="py-5" style="background: var(--polar-grad-ocean); color: #ffffff;">
+    <div class="container py-3">
+        <span class="hero-badge"><i class="bi bi-calendar3-event"></i> Global Conventions</span>
+        <h1 class="fw-bold mb-2">Polar Science Conferences & Webinars</h1>
+        <p class="text-white-50 mb-4" style="max-width: 700px;">
+            Participate in international symposia, research briefings, and scientific data workshops with lead glaciologists and climate scientists.
+        </p>
+
+        <!-- Search and Filter -->
+        <form method="GET" action="{% url 'events:event_list' %}" class="row g-2 bg-dark bg-opacity-50 p-3 rounded-4 border border-secondary">
+            <div class="col-lg-5">
+                <input type="text" name="q" class="form-control" placeholder="Search events by title, speaker, or location..." value="{{ query }}">
+            </div>
+            <div class="col-lg-3">
+                <select name="type" class="form-select">
+                    <option value="">All Event Formats</option>
+                    <option value="webinar" {% if selected_type == 'webinar' %}selected{% endif %}>Virtual Scientific Webinar</option>
+                    <option value="conference" {% if selected_type == 'conference' %}selected{% endif %}>International Polar Conference</option>
+                    <option value="workshop" {% if selected_type == 'workshop' %}selected{% endif %}>Technical Workshop & Data Training</option>
+                    <option value="symposium" {% if selected_type == 'symposium' %}selected{% endif %}>Polar Climate Symposium</option>
+                    <option value="briefing" {% if selected_type == 'briefing' %}selected{% endif %}>Expedition Field Briefing</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <select name="status" class="form-select">
+                    <option value="upcoming" {% if selected_status == 'upcoming' %}selected{% endif %}>Upcoming Events</option>
+                    <option value="completed" {% if selected_status == 'completed' %}selected{% endif %}>Archived Symposia</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <button type="submit" class="btn btn-polar-primary w-100 fw-bold">Filter Events</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Events Grid -->
+<section class="py-5 bg-white">
+    <div class="container">
+        <div class="row g-4">
+            {% for evt in page_obj %}
+            <div class="col-lg-4 col-md-6">
+                <div class="polar-card">
+                    <div class="position-relative">
+                        <img src="{{ evt.display_banner }}" class="card-img-top" alt="{{ evt.title }}" style="height: 200px; object-fit: cover;">
+                        <span class="position-absolute top-0 start-0 m-3 badge bg-primary">
+                            {{ evt.get_event_type_display }}
+                        </span>
+                        {% if evt.id in registered_event_ids %}
+                        <span class="position-absolute top-0 end-0 m-3 badge bg-success shadow">
+                            <i class="bi bi-check-circle-fill me-1"></i>You are Registered
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="polar-card-body">
+                        <div class="d-flex align-items-center gap-2 mb-2 text-muted small">
+                            <span><i class="bi bi-calendar3 me-1 text-primary"></i>{{ evt.start_date|date:"F d, Y" }}</span>
+                            <span>&bull;</span>
+                            <span>{{ evt.start_date|date:"H:i" }} {{ evt.time_zone }}</span>
+                        </div>
+
+                        <h5 class="fw-bold mb-2">
+                            <a href="{% url 'events:event_detail' evt.slug %}" class="text-dark text-decoration-none">
+                                {{ evt.title }}
+                            </a>
+                        </h5>
+
+                        <p class="text-secondary small mb-3" style="line-height: 1.6;">
+                            {{ evt.description|truncatewords:20 }}
+                        </p>
+
+                        <div class="text-muted small mb-2">
+                            <i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ evt.location }}
+                        </div>
+                    </div>
+
+                    <div class="polar-card-footer d-flex justify-content-between align-items-center">
+                        <span class="text-muted small">
+                            <i class="bi bi-people-fill text-info me-1"></i>{{ evt.registered_count }} Attendee{{ evt.registered_count|pluralize }}
+                        </span>
+                        <a href="{% url 'events:event_detail' evt.slug %}" class="btn btn-sm btn-polar-primary">
+                            {% if evt.id in registered_event_ids %}View Ticket Pass{% else %}Register Now{% endif %}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-calendar-x text-muted" style="font-size: 3.5rem;"></i>
+                <h4 class="fw-bold mt-3">No events match your selected criteria</h4>
+                <a href="{% url 'events:event_list' %}" class="btn btn-polar-primary mt-2">View All Events</a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-5 d-flex justify-content-center">
+            <ul class="pagination">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ query }}&type={{ selected_type }}&status={{ selected_status }}">&laquo; Previous</a></li>
+                {% endif %}
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                    {% else %}
+                    <li class="page-item"><a class="page-link" href="?page={{ num }}&q={{ query }}&type={{ selected_type }}&status={{ selected_status }}">{{ num }}</a></li>
+                    {% endif %}
+                {% endfor %}
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ query }}&type={{ selected_type }}&status={{ selected_status }}">Next &raquo;</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

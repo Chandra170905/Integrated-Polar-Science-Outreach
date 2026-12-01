@@ -1,0 +1,96 @@
+{% extends 'admin_portal/base_admin.html' %}
+
+{% block title %}{{ title }} | Admin Portal{% endblock %}
+
+{% block admin_content %}
+<div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">{{ title }}</h3>
+            <p class="text-muted small mb-0">Compose articles, news, and expedition field dispatches.</p>
+        </div>
+        <a href="{% url 'admin_portal:articles_list' %}" class="btn btn-sm btn-outline-secondary">
+            &larr; Back to Articles
+        </a>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="row g-4">
+            <div class="col-12">
+                <label class="form-label fw-semibold text-dark">Article Headline / Title <span class="text-danger">*</span></label>
+                <input type="text" name="title" class="form-control" value="{{ article.title|default:'' }}" placeholder="e.g. Antarctic Sea Ice Hits Unprecedented Winter Minimum" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Author Byline Name <span class="text-danger">*</span></label>
+                <input type="text" name="author_name" class="form-control" value="{{ article.author_name|default:user.display_name }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Author Professional Title / Affiliation</label>
+                <input type="text" name="author_title" class="form-control" value="{{ article.author_title|default:'Senior Glaciologist' }}">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Category / Topic <span class="text-danger">*</span></label>
+                <select name="category" class="form-select" required>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if article.category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Article Type / Classification <span class="text-danger">*</span></label>
+                <select name="article_type" class="form-select" required>
+                    <option value="scientific" {% if article.article_type == 'scientific' %}selected{% endif %}>Scientific Article</option>
+                    <option value="news" {% if article.article_type == 'news' %}selected{% endif %}>Polar Science News</option>
+                    <option value="expedition" {% if article.article_type == 'expedition' %}selected{% endif %}>Expedition Dispatch</option>
+                    <option value="climate" {% if article.article_type == 'climate' %}selected{% endif %}>Climate Alert & Analysis</option>
+                </select>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold text-dark">Executive Summary / Excerpt <span class="text-danger">*</span></label>
+                <textarea name="excerpt" class="form-control" rows="2" placeholder="Brief 2-3 sentence overview..." required>{{ article.excerpt|default:'' }}</textarea>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold text-dark">Full Article Content <span class="text-danger">*</span></label>
+                <textarea name="content" class="form-control" rows="8" placeholder="Complete scientific content or formatted narrative..." required>{{ article.content|default:'' }}</textarea>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Estimated Reading Time (Minutes)</label>
+                <input type="number" name="reading_time" class="form-control" value="{{ article.reading_time|default:5 }}" min="1">
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label fw-semibold text-dark">Featured Image Fallback URL</label>
+                <input type="url" name="image_url_fallback" class="form-control" value="{{ article.image_url_fallback|default:'' }}" placeholder="https://images.unsplash.com/...">
+            </div>
+
+            <div class="col-12">
+                <label class="form-label fw-semibold text-dark">Upload Featured Image (Optional)</label>
+                <input type="file" name="featured_image" class="form-control" accept="image/*">
+            </div>
+
+            <div class="col-12">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="is_featured" value="1" id="artFeaturedCheck" {% if article.is_featured %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold" for="artFeaturedCheck">Feature this dispatch on the Homepage</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-top d-flex justify-content-between">
+            <a href="{% url 'admin_portal:articles_list' %}" class="btn btn-outline-secondary">Cancel</a>
+            <button type="submit" class="btn btn-polar-primary px-4 fw-bold">Publish Article</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

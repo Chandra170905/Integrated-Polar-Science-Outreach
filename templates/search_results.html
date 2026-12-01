@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}Search Results for "{{ query }}" | Polar Science Portal{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background: var(--polar-grad-ocean); color: #ffffff;">
+    <div class="container py-3">
+        <h1 class="fw-bold mb-2">Search Results</h1>
+        <p class="text-white-50 mb-4">
+            Found <strong>{{ total_results }}</strong> result{{ total_results|pluralize }} matching "<strong>{{ query }}</strong>" across the portal repository.
+        </p>
+
+        <!-- Search Bar -->
+        <form action="{% url 'search' %}" method="GET" class="row g-2" style="max-width: 650px;">
+            <div class="col-sm-9">
+                <input type="text" name="q" class="form-control form-control-lg" value="{{ query }}" placeholder="Search papers, ice, climate, authors..." required>
+            </div>
+            <div class="col-sm-3">
+                <button type="submit" class="btn btn-polar-primary btn-lg w-100">Search</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section class="py-5 bg-white">
+    <div class="container py-2">
+        {% if total_results == 0 %}
+        <div class="text-center py-5">
+            <i class="bi bi-search text-muted" style="font-size: 4rem;"></i>
+            <h3 class="fw-bold mt-3">No matching scientific records found</h3>
+            <p class="text-muted mx-auto" style="max-width: 500px;">
+                We could not find any research publications, articles, or resources matching "{{ query }}". Try searching for terms like "Antarctica", "ice sheet", "glacier", "sea ice", or "climate".
+            </p>
+            <a href="{% url 'research:paper_list' %}" class="btn btn-polar-primary mt-3">Browse Full Research Repository</a>
+        </div>
+        {% else %}
+
+        <!-- Tabbed Search Results -->
+        <ul class="nav nav-pills mb-4 gap-2" id="searchTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="papers-tab" data-bs-toggle="pill" data-bs-target="#tab-papers" type="button">
+                    <i class="bi bi-journal-text me-1"></i>Research Papers ({{ papers|length }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="articles-tab" data-bs-toggle="pill" data-bs-target="#tab-articles" type="button">
+                    <i class="bi bi-file-text me-1"></i>Articles & News ({{ articles|length }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="media-tab" data-bs-toggle="pill" data-bs-target="#tab-media" type="button">
+                    <i class="bi bi-camera-reels me-1"></i>Media ({{ media_items|length }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="education-tab" data-bs-toggle="pill" data-bs-target="#tab-education" type="button">
+                    <i class="bi bi-mortarboard me-1"></i>Education ({{ education_items|length }})
+                </button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="events-tab" data-bs-toggle="pill" data-bs-target="#tab-events" type="button">
+                    <i class="bi bi-calendar-event me-1"></i>Events ({{ events_items|length }})
+                </button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="searchTabContent">
+            <!-- Research Papers Tab -->
+            <div class="tab-pane fade show active" id="tab-papers" role="tabpanel">
+                <div class="row g-4">
+                    {% for paper in papers %}
+                    <div class="col-lg-6">
+                        <div class="polar-card p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge-polar">{{ paper.category.name }}</span>
+                                <span class="text-muted small">{{ paper.publication_date|date:"Y" }}</span>
+                            </div>
+                            <h5 class="fw-bold mb-1">
+                                <a href="{% url 'research:paper_detail' paper.slug %}" class="text-dark text-decoration-none">
+                                    {{ paper.title }}
+                                </a>
+                            </h5>
+                            <p class="text-muted small mb-2"><strong>Authors:</strong> {{ paper.authors }}</p>
+                            <p class="text-secondary small mb-3">{{ paper.abstract|truncatewords:25 }}</p>
+                            <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top">
+                                <a href="{% url 'research:paper_detail' paper.slug %}" class="btn btn-sm btn-outline-dark">View Details</a>
+                                <a href="{% url 'research:download_paper' paper.slug %}" class="btn btn-sm btn-polar-primary"><i class="bi bi-download me-1"></i>Download PDF</a>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 py-3 text-muted">No research papers matched your search term.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Articles Tab -->
+            <div class="tab-pane fade" id="tab-articles" role="tabpanel">
+                <div class="row g-4">
+                    {% for article in articles %}
+                    <div class="col-lg-6">
+                        <div class="polar-card p-3">
+                            <span class="badge bg-info text-dark mb-2 align-self-start">{{ article.get_article_type_display }}</span>
+                            <h5 class="fw-bold mb-1">
+                                <a href="{% url 'articles:article_detail' article.slug %}" class="text-dark text-decoration-none">
+                                    {{ article.title }}
+                                </a>
+                            </h5>
+                            <p class="text-muted small mb-2">By {{ article.author_name }} &bull; {{ article.published_at|date:"M d, Y" }}</p>
+                            <p class="text-secondary small mb-3">{{ article.excerpt|truncatewords:25 }}</p>
+                            <a href="{% url 'articles:article_detail' article.slug %}" class="btn btn-sm btn-outline-primary align-self-start">Read Full Article &rarr;</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 py-3 text-muted">No articles matched your search term.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Media Tab -->
+            <div class="tab-pane fade" id="tab-media" role="tabpanel">
+                <div class="row g-3">
+                    {% for m in media_items %}
+                    <div class="col-md-4">
+                        <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden">
+                            <img src="{{ m.display_url }}" alt="{{ m.title }}" style="height: 180px; object-fit: cover;">
+                            <div class="p-3">
+                                <span class="badge bg-secondary mb-1">{{ m.get_media_type_display }}</span>
+                                <h6 class="fw-bold mb-1">{{ m.title }}</h6>
+                                <p class="text-muted small mb-0">{{ m.location }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 py-3 text-muted">No media items matched your search term.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Education Tab -->
+            <div class="tab-pane fade" id="tab-education" role="tabpanel">
+                <div class="row g-4">
+                    {% for edu in education_items %}
+                    <div class="col-lg-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <h5 class="fw-bold mb-1">{{ edu.title }}</h5>
+                            <p class="text-muted small mb-2">{{ edu.get_resource_type_display }} &bull; Target: {{ edu.get_target_audience_display }}</p>
+                            <p class="text-secondary small mb-3">{{ edu.description|truncatewords:25 }}</p>
+                            <a href="{% url 'education:download_resource' edu.slug %}" class="btn btn-sm btn-polar-primary"><i class="bi bi-download me-1"></i>Download Resource</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 py-3 text-muted">No educational resources matched your search term.</div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Events Tab -->
+            <div class="tab-pane fade" id="tab-events" role="tabpanel">
+                <div class="row g-4">
+                    {% for evt in events_items %}
+                    <div class="col-lg-6">
+                        <div class="p-3 bg-light rounded-3 border">
+                            <span class="badge bg-primary mb-2">{{ evt.get_event_type_display }}</span>
+                            <h5 class="fw-bold mb-1">
+                                <a href="{% url 'events:event_detail' evt.slug %}" class="text-dark text-decoration-none">
+                                    {{ evt.title }}
+                                </a>
+                            </h5>
+                            <p class="text-muted small mb-2">{{ evt.start_date|date:"F d, Y" }} &bull; {{ evt.location }}</p>
+                            <p class="text-secondary small mb-3">{{ evt.description|truncatewords:25 }}</p>
+                            <a href="{% url 'events:event_detail' evt.slug %}" class="btn btn-sm btn-outline-primary">Event Details & Registration</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="col-12 py-3 text-muted">No events matched your search term.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
